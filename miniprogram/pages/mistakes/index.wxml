@@ -1,0 +1,98 @@
+<!--mistakes.wxml-->
+<view class="container">
+  <!-- 分类选择器 -->
+  <view class="tabs-section">
+    <t-tabs value="{{activeTab}}" bind:change="onTabChange" class="category-tabs">
+      <t-tab-panel 
+        wx:for="{{categories}}" 
+        wx:key="id"
+        label="{{item.name}}" 
+        value="{{item.id}}"
+      />
+    </t-tabs>
+  </view>
+  
+  <!-- 错题列表 -->
+  <view class="mistakes-list">
+    <view wx:if="{{mistakes.length === 0}}" class="empty-state">
+      <image src="/assets/images/empty-mistakes.png" class="empty-image" />
+      <text class="empty-text">暂无错题记录</text>
+      <text class="empty-desc">继续练习积累错题，提升答题能力</text>
+    </view>
+    
+    <view wx:else>
+      <view 
+        wx:for="{{mistakes}}" 
+        wx:key="id"
+        class="mistake-item"
+        bind:tap="onMistakeTap"
+        data-mistake="{{item}}"
+      >
+        <view class="mistake-content">
+          <image 
+            src="{{item.question_image_url}}" 
+            class="mistake-image" 
+            mode="aspectFit"
+          />
+          <view class="mistake-info">
+            <text class="mistake-title">第{{index + 1}}题</text>
+            <text class="mistake-count">错误 {{item.wrong_count}} 次</text>
+            <text class="mistake-time">{{item.last_wrong_at}}</text>
+          </view>
+        </view>
+        <view class="mistake-actions">
+          <t-button 
+            size="small" 
+            bind:tap="onRetryTap"
+            data-mistake="{{item}}"
+            class="retry-btn"
+          >
+            重新练习
+          </t-button>
+          <t-button 
+            size="small" 
+            bind:tap="onMasterTap"
+            data-question-id="{{item.question_id}}"
+            class="master-btn"
+          >
+            已掌握
+          </t-button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 错题详情弹窗 -->
+<t-dialog
+  visible="{{showDetailDialog}}"
+  title="错题详情"
+  confirm-btn="重新练习"
+  cancel-btn="关闭"
+  bind:confirm="onRetryFromDetail"
+  bind:cancel="onCloseDetail"
+>
+  <view wx:if="{{selectedMistake}}" class="mistake-detail">
+    <image 
+      src="{{selectedMistake.question_image_url}}" 
+      class="detail-question-image"
+      mode="aspectFit"
+    />
+    
+    <view class="detail-options">
+      <view class="detail-option correct">
+        <text class="option-label">正确答案: {{selectedMistake.correct_answer}}</text>
+        <image 
+          src="{{getOptionImage(selectedMistake, selectedMistake.correct_answer)}}" 
+          class="detail-option-image"
+          mode="aspectFit"
+        />
+      </view>
+    </view>
+    
+    <view wx:if="{{selectedMistake.explanation}}" class="detail-explanation">
+      <text class="explanation-title">解析：</text>
+      <text class="explanation-content">{{selectedMistake.explanation}}</text>
+    </view>
+  </view>
+</t-dialog>

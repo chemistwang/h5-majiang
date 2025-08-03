@@ -1,0 +1,161 @@
+/* calendar.wxss */
+.container {
+  padding: 20rpx;
+  background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+}
+
+.calendar-header {
+  text-align: center;
+  padding: 40rpx 0;
+  color: white;
+}
+
+.header-title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: bold;
+  margin-bottom: 15rpx;
+}
+
+.header-subtitle {
+  font-size: 28rpx;
+  opacity: 0.8;
+}
+
+.calendar-main {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.15);
+}
+
+.today-info {
+  text-align: center;
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+  margin-bottom: 30rpx;
+}
+
+.today-date {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.today-lunar {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.calendar-image {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.calendar-img {
+  width: 100%;
+  max-height: 400rpx;
+  border-radius: 15rpx;
+}
+
+.fortune-info {
+  margin-bottom: 40rpx;
+}
+
+.fortune-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f8f9fa;
+}
+
+.fortune-item:last-child {
+  border-bottom: none;
+}
+
+.fortune-label {
+  width: 160rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.fortune-text {
+  flex: 1;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.fortune-text.good {
+  color: #52c41a;
+}
+
+.fortune-text.bad {
+  color: #ff4d4f;
+}
+
+.fortune-text.lucky {
+  color: #722ed1;
+  font-weight: bold;
+}
+
+.tips-section {
+  background: #f8f9fa;
+  border-radius: 15rpx;
+  padding: 25rpx;
+}
+
+.tips-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 15rpx;
+}
+
+.tips-content {
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: #666;
+}
+
+.actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.refresh-btn, .share-btn {
+  flex: 1;
+  background: white;
+  color: #667eea;
+  border: 2rpx solid #667eea;
+  border-radius: 25rpx;
+  height: 80rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.refresh-btn:active, .share-btn:active {
+  background: #667eea;
+  color: white;
+}
+
+/* 动画效果 */
+.calendar-main {
+  animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

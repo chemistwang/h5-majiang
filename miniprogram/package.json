@@ -1,0 +1,14 @@
+{
+  "name": "mahjong-miniprogram",
+  "version": "1.0.0",
+  "description": "麻将练习小程序",
+  "main": "app.js",
+  "dependencies": {
+    "tdesign-miniprogram": "^1.0.0"
+  },
+  "devDependencies": {},
+  "scripts": {
+    "dev": "echo 'Please use WeChat DevTools to run this miniprogram'",
+    "build": "echo 'Please use WeChat DevTools to build this miniprogram'"
+  }
+}

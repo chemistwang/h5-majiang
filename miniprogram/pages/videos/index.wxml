@@ -1,0 +1,47 @@
+<!--videos.wxml-->
+<view class="container">
+  <view class="videos-list">
+    <view wx:if="{{videos.length === 0}}" class="empty-state">
+      <image src="/assets/images/empty-videos.png" class="empty-image" />
+      <text class="empty-text">暂无视频资源</text>
+    </view>
+    
+    <view wx:else>
+      <view 
+        wx:for="{{videos}}" 
+        wx:key="id"
+        class="video-item"
+        bind:tap="onVideoTap"
+        data-video="{{item}}"
+      >
+        <view class="video-thumbnail">
+          <image 
+            src="{{item.thumbnail_url || '/assets/images/default-video.png'}}" 
+            class="thumbnail-image"
+            mode="aspectFill"
+          />
+          <view class="play-icon">▶</view>
+          <view wx:if="{{item.duration}}" class="duration">
+            {{formatDuration(item.duration)}}
+          </view>
+        </view>
+        
+        <view class="video-info">
+          <text class="video-title">{{item.title}}</text>
+          <text wx:if="{{item.description}}" class="video-desc">{{item.description}}</text>
+          
+          <view class="video-actions">
+            <t-button 
+              size="small" 
+              bind:tap="onWatchTap"
+              data-video="{{item}}"
+              class="watch-btn"
+            >
+              立即观看
+            </t-button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
