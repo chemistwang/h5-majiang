@@ -6,7 +6,8 @@
       "Bash(chmod:*)",
       "Bash(npm install)",
       "Bash(ls:*)",
-      "Bash(cp -r node_modules/tdesign-miniprogram/miniprogram_dist /Users/chemputer/part-time-job/h5-majiang/miniprogram/miniprogram_npm/tdesign-miniprogram)"
+      "Bash(cp -r node_modules/tdesign-miniprogram/miniprogram_dist /Users/chemputer/part-time-job/h5-majiang/miniprogram/miniprogram_npm/tdesign-miniprogram)",
+      "Bash(npm install:*)"
     ],
     "deny": []
   }
