@@ -32,7 +32,7 @@
   <!-- 地方玩法区域 -->
   <view class="section">
     <view class="section-title">地方玩法</view>
-    <t-grid column="2" class="gameplay-grid">
+    <t-grid column="4" class="gameplay-grid">
       <t-grid-item 
         text="红中模式" 
         icon="flag"
