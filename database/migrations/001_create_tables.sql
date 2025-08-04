@@ -1,5 +1,21 @@
 -- 麻将练习小程序数据库表结构
 
+-- 删除已存在的表（按依赖关系倒序删除）
+DROP TABLE IF EXISTS answer_records CASCADE;
+DROP TABLE IF EXISTS user_progress CASCADE;
+DROP TABLE IF EXISTS wrong_questions CASCADE;
+DROP TABLE IF EXISTS questions CASCADE;
+DROP TABLE IF EXISTS levels CASCADE;
+DROP TABLE IF EXISTS categories CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS videos CASCADE;
+DROP TABLE IF EXISTS ebooks CASCADE;
+DROP TABLE IF EXISTS admins CASCADE;
+
+-- 删除已存在的函数
+DROP FUNCTION IF EXISTS update_updated_at_column() CASCADE;
+DROP FUNCTION IF EXISTS generate_user_id() CASCADE;
+
 -- 用户表
 CREATE TABLE users (
   id SERIAL PRIMARY KEY,
@@ -148,3 +164,27 @@ $$ language 'plpgsql';
 
 CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_user_progress_updated_at BEFORE UPDATE ON user_progress FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- 创建用户ID生成函数
+CREATE OR REPLACE FUNCTION generate_user_id() RETURNS TEXT AS $$
+DECLARE
+    new_id TEXT;
+    counter INTEGER := 0;
+BEGIN
+    LOOP
+        new_id := 'MJ' || LPAD((EXTRACT(EPOCH FROM NOW())::INTEGER % 100000000)::TEXT, 8, '0');
+        
+        IF NOT EXISTS (SELECT 1 FROM users WHERE user_id = new_id) THEN
+            RETURN new_id;
+        END IF;
+        
+        counter := counter + 1;
+        IF counter > 100 THEN
+            new_id := 'MJ' || EXTRACT(EPOCH FROM NOW())::INTEGER || FLOOR(RANDOM() * 1000);
+            EXIT;
+        END IF;
+    END LOOP;
+    
+    RETURN new_id;
+END;
+$$ LANGUAGE plpgsql;

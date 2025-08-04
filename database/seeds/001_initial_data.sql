@@ -1,5 +1,29 @@
 -- 初始化基础数据
 
+-- 清理已存在的数据（按依赖关系倒序删除）
+DELETE FROM answer_records;
+DELETE FROM user_progress;
+DELETE FROM wrong_questions;
+DELETE FROM questions;
+DELETE FROM levels;
+DELETE FROM categories;
+DELETE FROM users;
+DELETE FROM videos;
+DELETE FROM ebooks;
+DELETE FROM admins;
+
+-- 重置序列
+ALTER SEQUENCE users_id_seq RESTART WITH 1;
+ALTER SEQUENCE categories_id_seq RESTART WITH 1;
+ALTER SEQUENCE levels_id_seq RESTART WITH 1;
+ALTER SEQUENCE questions_id_seq RESTART WITH 1;
+ALTER SEQUENCE answer_records_id_seq RESTART WITH 1;
+ALTER SEQUENCE user_progress_id_seq RESTART WITH 1;
+ALTER SEQUENCE wrong_questions_id_seq RESTART WITH 1;
+ALTER SEQUENCE videos_id_seq RESTART WITH 1;
+ALTER SEQUENCE ebooks_id_seq RESTART WITH 1;
+ALTER SEQUENCE admins_id_seq RESTART WITH 1;
+
 -- 插入题目分类
 INSERT INTO categories (name, code, description, sort_order) VALUES
 ('拆塔练习', 'demolition', '麻将拆塔练习，提升基础技能', 1),
@@ -79,27 +103,3 @@ INSERT INTO ebooks (title, type, content, cover_image, page_count, sort_order) V
 -- 插入管理员账户（密码：admin123，实际使用时应该加密）
 INSERT INTO admins (username, password_hash, role) VALUES
 ('admin', '$2a$10$rOzJZ8VJhT8Ck8k3pOPd8.AQYQQzQ8d5l9Qb1Qw4Qz8Qz8Qz8Qz8Q', 'admin');
-
--- 创建用户ID生成函数
-CREATE OR REPLACE FUNCTION generate_user_id() RETURNS TEXT AS $$
-DECLARE
-    new_id TEXT;
-    counter INTEGER := 0;
-BEGIN
-    LOOP
-        new_id := 'MJ' || LPAD((EXTRACT(EPOCH FROM NOW())::INTEGER % 100000000)::TEXT, 8, '0');
-        
-        IF NOT EXISTS (SELECT 1 FROM users WHERE user_id = new_id) THEN
-            RETURN new_id;
-        END IF;
-        
-        counter := counter + 1;
-        IF counter > 100 THEN
-            new_id := 'MJ' || EXTRACT(EPOCH FROM NOW())::INTEGER || FLOOR(RANDOM() * 1000);
-            EXIT;
-        END IF;
-    END LOOP;
-    
-    RETURN new_id;
-END;
-$$ LANGUAGE plpgsql;

@@ -65,11 +65,40 @@ Page({
       wx.hideLoading();
     } catch (error) {
       wx.hideLoading();
-      wx.showToast({
-        title: '加载失败',
-        icon: 'none'
-      });
+      console.error('API加载失败，使用测试数据:', error);
+      
+      // 使用测试数据
+      this.loadTestData();
     }
+  },
+
+  loadTestData() {
+    const testLevels = [
+      { id: 1, name: '初级练习', is_completed: false },
+      { id: 2, name: '中级练习', is_completed: false }
+    ];
+    
+    const testQuestions = [
+      {
+        id: 1,
+        question: '这是一道测试题目',
+        options: ['选项A', '选项B', '选项C', '选项D'],
+        image_url: '',
+        audio_url: ''
+      }
+    ];
+    
+    this.setData({
+      levels: testLevels,
+      currentLevelId: 1,
+      questions: testQuestions,
+      totalQuestions: testQuestions.length,
+      currentQuestion: 1,
+      currentQuestionIndex: 0
+    });
+    
+    this.loadCurrentQuestion();
+    this.updateProgress();
   },
 
   async loadLevel(levelId) {
@@ -233,9 +262,7 @@ Page({
   },
 
   onGoHome() {
-    wx.switchTab({
-      url: '/pages/index/index'
-    });
+    wx.navigateBack();
   },
 
   async onToggleSound() {
