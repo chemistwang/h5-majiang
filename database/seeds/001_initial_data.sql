@@ -102,4 +102,4 @@ INSERT INTO ebooks (title, type, content, cover_image, page_count, sort_order) V
 
 -- 插入管理员账户（密码：admin123，实际使用时应该加密）
 INSERT INTO admins (username, password_hash, role) VALUES
-('admin', '$2a$10$rOzJZ8VJhT8Ck8k3pOPd8.AQYQQzQ8d5l9Qb1Qw4Qz8Qz8Qz8Qz8Q', 'admin');
+('admin', '$2a$10$Ib8HedJ19bPLIIpu/757Bedw5dnbCuTCPpydg.oxykT4B8XG4sW.i', 'admin');
