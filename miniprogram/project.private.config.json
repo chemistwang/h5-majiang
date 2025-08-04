@@ -2,7 +2,7 @@
   "libVersion": "3.9.0",
   "projectname": "miniprogram",
   "setting": {
-    "urlCheck": true,
+    "urlCheck": false,
     "coverView": true,
     "lazyloadPlaceholderEnable": false,
     "skylineRenderEnable": false,
