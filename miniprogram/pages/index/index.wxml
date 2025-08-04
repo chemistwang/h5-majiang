@@ -14,18 +14,24 @@
   <view class="main-section">
     <t-grid column="2" class="main-grid">
       <t-grid-item 
-        text="拆塔练习" 
-        icon="layers"
         bind:click="onCategoryTap"
         data-code="demolition"
-        class="main-item"
-      />
+        class="main-item demolition-item"
+      >
+        <view class="main-item-content">
+          <view class="main-title">拆塔练习</view>
+          <view class="main-subtitle">全国通用练习题</view>
+        </view>
+      </t-grid-item>
       <t-grid-item 
-        text="算牌神器" 
-        icon="calculate"
         bind:click="onComingSoon"
-        class="main-item disabled"
-      />
+        class="main-item calculator-item disabled"
+      >
+        <view class="main-item-content">
+          <view class="main-title">算牌神器</view>
+          <view class="main-subtitle">计算听牌进张</view>
+        </view>
+      </t-grid-item>
     </t-grid>
   </view>
   
