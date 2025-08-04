@@ -25,7 +25,7 @@
 }
 
 .main-section {
-  margin-bottom: 30rpx;
+  margin: 10rpx 0;
   padding: 0 20rpx;
   width: 100%;
   box-sizing: border-box;
@@ -33,9 +33,12 @@
 
 .section {
   margin-bottom: 30rpx;
-  padding: 0 20rpx;
+  padding: 20rpx;
   width: 100%;
   box-sizing: border-box;
+  background: white;
+  border-radius: 15rpx;
+  margin: 10rpx 0;
 }
 
 .section-title {
@@ -48,12 +51,38 @@
 
 .main-grid .main-item {
   height: 200rpx;
-  background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
   border-radius: 20rpx;
-  margin: 10rpx 0;
+  margin: 10rpx 5rpx;
   color: white;
   font-weight: bold;
   font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.main-item-content {
+  text-align: center;
+}
+
+.main-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.main-subtitle {
+  font-size: 24rpx;
+  opacity: 0.9;
+  font-weight: normal;
+}
+
+.demolition-item {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.calculator-item {
+  background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
 }
 
 .main-item.disabled {
@@ -63,12 +92,16 @@
 
 .gameplay-grid .gameplay-item {
   height: 160rpx;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: transparent;
   border-radius: 15rpx;
   margin: 8rpx 0;
-  color: white;
+  color: #333;
   font-weight: bold;
   font-size: 28rpx;
+}
+
+.gameplay-grid .t-icon {
+  color: #1976d2 !important;
 }
 
 .more-grid t-grid-item {
@@ -79,6 +112,10 @@
   color: #333;
   font-size: 26rpx;
   box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.more-grid .t-icon {
+  color: #1976d2 !important;
 }
 
 .more-grid t-grid-item:hover {
