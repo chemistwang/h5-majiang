@@ -1,0 +1,82 @@
+<!--compass.wxml-->
+<view class="container">
+  <view class="compass-header">
+    <text class="header-title">财神方位</text>
+    <text class="header-subtitle">今日财神在{{fortuneDirection}}</text>
+  </view>
+  
+  <view class="compass-main">
+    <!-- 指南针圆盘 -->
+    <view class="compass-circle">
+      <view class="compass-inner" style="transform: rotate({{-currentDirection}}deg)">
+        <!-- 方向标识 -->
+        <view class="direction-mark north">北</view>
+        <view class="direction-mark east">东</view>
+        <view class="direction-mark south">南</view>
+        <view class="direction-mark west">西</view>
+        
+        <!-- 指针 -->
+        <view class="compass-needle">
+          <view class="needle-north"></view>
+          <view class="needle-south"></view>
+        </view>
+        
+        <!-- 财神方位标识 -->
+        <view class="fortune-marker" style="transform: rotate({{fortuneAngle}}deg)">
+          <view class="marker-icon">财</view>
+        </view>
+      </view>
+      
+      <!-- 中心点 -->
+      <view class="compass-center"></view>
+    </view>
+    
+    <!-- 当前方向显示 -->
+    <view class="direction-info">
+      <text class="current-direction">当前朝向</text>
+      <text class="direction-value">{{currentDirectionText}}</text>
+      <text class="direction-angle">{{Math.round(currentDirection)}}°</text>
+    </view>
+    
+    <!-- 财神方位信息 -->
+    <view class="fortune-info">
+      <view class="fortune-card">
+        <text class="fortune-title">今日财神方位</text>
+        <text class="fortune-direction">{{fortuneDirection}}</text>
+        <text class="fortune-desc">面向此方位打麻将，财运更佳</text>
+      </view>
+      
+      <view class="distance-info">
+        <text class="distance-label">与财神方位相差：</text>
+        <text class="distance-value {{distanceClass}}">{{distanceToFortune}}°</text>
+        <text class="distance-tip">{{distanceTip}}</text>
+      </view>
+    </view>
+  </view>
+  
+  <view class="actions">
+    <t-button 
+      bind:tap="onCalibrate"
+      class="calibrate-btn"
+      icon="refresh"
+    >
+      校准指南针
+    </t-button>
+    <t-button 
+      bind:tap="onTogglePermission"
+      class="permission-btn"
+      icon="location"
+    >
+      {{hasPermission ? '已授权定位' : '请授权定位'}}
+    </t-button>
+  </view>
+  
+  <!-- 使用说明 -->
+  <view class="usage-tips">
+    <text class="tips-title">使用说明：</text>
+    <text class="tips-content">1. 请将手机水平放置</text>
+    <text class="tips-content">2. 远离磁性物体</text>
+    <text class="tips-content">3. 面向财神方位坐下</text>
+    <text class="tips-content">4. 保持心情愉悦开始游戏</text>
+  </view>
+</view>

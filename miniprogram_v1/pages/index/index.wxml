@@ -1,0 +1,116 @@
+<!--index.wxml-->
+<view class="container">
+  <!-- 用户信息区域 -->
+  <view class="user-section">
+    <t-avatar 
+      size="large" 
+      image="{{userInfo.avatar_url || '/assets/images/default-avatar.png'}}"
+      class="user-avatar"
+    />
+    <text class="user-id">用户ID: {{userInfo.user_id || '未登录'}}</text>
+  </view>
+  
+  <!-- 主要功能区域 -->
+  <view class="main-section">
+    <t-grid column="2" class="main-grid">
+      <t-grid-item 
+        bind:click="onCategoryTap"
+        data-code="demolition"
+        class="main-item demolition-item"
+      >
+        <view class="main-item-content">
+          <view class="main-title">拆塔练习</view>
+          <view class="main-subtitle">全国通用练习题</view>
+        </view>
+      </t-grid-item>
+      <t-grid-item 
+        bind:click="onComingSoon"
+        class="main-item calculator-item disabled"
+      >
+        <view class="main-item-content">
+          <view class="main-title">算牌神器</view>
+          <view class="main-subtitle">计算听牌进张</view>
+        </view>
+      </t-grid-item>
+    </t-grid>
+  </view>
+  
+  <!-- 地方玩法区域 -->
+  <view class="section">
+    <view class="section-title">地方玩法</view>
+    <t-grid column="4" class="gameplay-grid">
+      <t-grid-item 
+        text="红中模式" 
+        icon="flag"
+        bind:click="onCategoryTap"
+        data-code="hongzhong"
+        class="gameplay-item"
+      />
+      <t-grid-item 
+        text="卡五星" 
+        icon="star"
+        bind:click="onCategoryTap"
+        data-code="kawuxing"
+        class="gameplay-item"
+      />
+      <t-grid-item 
+        text="四川麻将" 
+        icon="location"
+        bind:click="onCategoryTap"
+        data-code="sichuan"
+        class="gameplay-item"
+      />
+      <t-grid-item 
+        text="捉鸡模式" 
+        icon="play-circle"
+        bind:click="onCategoryTap"
+        data-code="zhuoji"
+        class="gameplay-item"
+      />
+    </t-grid>
+  </view>
+  
+  <!-- 更多功能区域 -->
+  <view class="section">
+    <view class="section-title">更多功能</view>
+    <t-grid column="3" class="more-grid">
+      <t-grid-item 
+        text="错题集" 
+        icon="error-circle"
+        bind:click="onNavigate"
+        data-page="mistakes"
+      />
+      <t-grid-item 
+        text="麻将日历" 
+        icon="calendar"
+        bind:click="onNavigate"
+        data-page="calendar"
+      />
+      <t-grid-item 
+        text="财神方位" 
+        icon="compass"
+        bind:click="onNavigate"
+        data-page="compass"
+      />
+      <t-grid-item 
+        text="猜牌算牌" 
+        icon="video"
+        bind:click="onNavigate"
+        data-page="videos"
+      />
+      <t-grid-item 
+        text="基础口诀" 
+        icon="book"
+        bind:click="onEbookTap"
+        data-type="basic_formula"
+      />
+      <t-grid-item 
+        text="口诀详情" 
+        icon="file-text"
+        bind:click="onEbookTap"
+        data-type="formula_detail"
+      />
+    </t-grid>
+  </view>
+</view>
+

@@ -1,0 +1,131 @@
+/* index.wxss */
+.container {
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+.user-section {
+  display: flex;
+  align-items: center;
+  padding: 30rpx 20rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  margin-bottom: 30rpx;
+  color: white;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.user-avatar {
+  margin-right: 20rpx;
+}
+
+.user-id {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.main-section {
+  padding: 0 20rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.section {
+  margin-bottom: 30rpx;
+  padding: 20rpx;
+  width: 100%;
+  box-sizing: border-box;
+  background: white;
+  border-radius: 15rpx;
+  margin: 10rpx 0;
+}
+
+.section-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+  padding-left: 10rpx;
+}
+
+.main-grid .main-item {
+  height: 200rpx;
+  border-radius: 20rpx;
+  /* margin: 10rpx 5rpx; */
+  color: white;
+  font-weight: bold;
+  font-size: 32rpx;
+  /* display: flex; */
+  align-items: center;
+  justify-content: center;
+}
+
+.main-item-content {
+  text-align: center;
+}
+
+.main-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.main-subtitle {
+  font-size: 24rpx;
+  opacity: 0.9;
+  font-weight: normal;
+}
+
+.demolition-item {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.calculator-item {
+  background: linear-gradient(135deg, #ff6b8a 0%, #fe8dc8 100%) !important;
+}
+
+.main-item.disabled {
+  opacity: 0.6;
+}
+
+.gameplay-grid .gameplay-item {
+  height: 160rpx;
+  background: transparent;
+  border-radius: 15rpx;
+  margin: 8rpx 0;
+  color: #333;
+  font-weight: bold;
+  font-size: 28rpx;
+}
+
+.gameplay-grid .t-icon {
+  color: #1976d2 !important;
+}
+
+.more-grid t-grid-item {
+  height: 140rpx;
+  background: white;
+  border-radius: 15rpx;
+  margin: 8rpx 0;
+  color: #333;
+  font-size: 26rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.more-grid .t-icon {
+  color: #1976d2 !important;
+}
+
+.more-grid t-grid-item:hover {
+  background: #f8f9fa;
+  transform: translateY(-2rpx);
+}
+
+/* TDesign Grid Item 样式覆盖 */
+.t-grid-item {
+  transition: all 0.3s ease;
+}
+
+.t-grid-item:active {
+  transform: scale(0.95);
+}

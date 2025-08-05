@@ -1,0 +1,166 @@
+<!--question.wxml-->
+<view class="container">
+  <!-- 关卡进度 -->
+  <view class="progress-section">
+    <t-progress 
+      percentage="{{progressPercentage}}" 
+      color="#667eea"
+      track-color="#f0f0f0"
+      stroke-width="8"
+      class="progress-bar"
+    />
+    <text class="progress-text">{{currentQuestion}}/{{totalQuestions}}</text>
+  </view>
+  
+  <!-- 题目图片区域 -->
+  <view class="question-section">
+    <image 
+      src="{{currentQuestionData.question_image_url}}" 
+      class="question-image"
+      mode="aspectFit"
+      bindload="onImageLoad"
+      binderror="onImageError"
+    />
+  </view>
+  
+  <!-- 选项区域 -->
+  <view class="options-section">
+    <view class="options-grid">
+      <view 
+        class="option-item {{selectedAnswer === 'A' ? 'selected' : ''}} {{answered && correctAnswer === 'A' ? 'correct' : ''}} {{answered && selectedAnswer === 'A' && correctAnswer !== 'A' ? 'wrong' : ''}}"
+        bind:tap="onOptionTap"
+        data-option="A"
+      >
+        <text class="option-label">A</text>
+        <image src="{{currentQuestionData.option_a_image}}" class="option-image" mode="aspectFit" />
+        <view wx:if="{{answered && selectedAnswer === 'A'}}" class="result-icon">
+          <text class="{{correctAnswer === 'A' ? 'correct-icon' : 'wrong-icon'}}">
+            {{correctAnswer === 'A' ? '✅' : '❌'}}
+          </text>
+        </view>
+      </view>
+      
+      <view 
+        class="option-item {{selectedAnswer === 'B' ? 'selected' : ''}} {{answered && correctAnswer === 'B' ? 'correct' : ''}} {{answered && selectedAnswer === 'B' && correctAnswer !== 'B' ? 'wrong' : ''}}"
+        bind:tap="onOptionTap"
+        data-option="B"
+      >
+        <text class="option-label">B</text>
+        <image src="{{currentQuestionData.option_b_image}}" class="option-image" mode="aspectFit" />
+        <view wx:if="{{answered && selectedAnswer === 'B'}}" class="result-icon">
+          <text class="{{correctAnswer === 'B' ? 'correct-icon' : 'wrong-icon'}}">
+            {{correctAnswer === 'B' ? '✅' : '❌'}}
+          </text>
+        </view>
+      </view>
+      
+      <view 
+        class="option-item {{selectedAnswer === 'C' ? 'selected' : ''}} {{answered && correctAnswer === 'C' ? 'correct' : ''}} {{answered && selectedAnswer === 'C' && correctAnswer !== 'C' ? 'wrong' : ''}}"
+        bind:tap="onOptionTap"
+        data-option="C"
+      >
+        <text class="option-label">C</text>
+        <image src="{{currentQuestionData.option_c_image}}" class="option-image" mode="aspectFit" />
+        <view wx:if="{{answered && selectedAnswer === 'C'}}" class="result-icon">
+          <text class="{{correctAnswer === 'C' ? 'correct-icon' : 'wrong-icon'}}">
+            {{correctAnswer === 'C' ? '✅' : '❌'}}
+          </text>
+        </view>
+      </view>
+      
+      <view 
+        class="option-item {{selectedAnswer === 'D' ? 'selected' : ''}} {{answered && correctAnswer === 'D' ? 'correct' : ''}} {{answered && selectedAnswer === 'D' && correctAnswer !== 'D' ? 'wrong' : ''}}"
+        bind:tap="onOptionTap"
+        data-option="D"
+      >
+        <text class="option-label">D</text>
+        <image src="{{currentQuestionData.option_d_image}}" class="option-image" mode="aspectFit" />
+        <view wx:if="{{answered && selectedAnswer === 'D'}}" class="result-icon">
+          <text class="{{correctAnswer === 'D' ? 'correct-icon' : 'wrong-icon'}}">
+            {{correctAnswer === 'D' ? '✅' : '❌'}}
+          </text>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 解答区域 -->
+  <view wx:if="{{answered && explanation}}" class="explanation-section">
+    <view class="explanation-content">
+      <text class="explanation-text">{{explanation}}</text>
+      <view wx:if="{{audioUrl}}" class="audio-control">
+        <t-button 
+          icon="sound" 
+          size="small" 
+          bind:tap="onPlayAudio"
+          class="audio-btn"
+        >
+          播放解答
+        </t-button>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 底部操作按钮 -->
+  <view class="bottom-actions">
+    <t-button size="small" bind:tap="onGoHome" class="action-btn">首页</t-button>
+    <t-button 
+      size="small" 
+      bind:tap="onToggleSound" 
+      class="action-btn"
+      icon="{{soundEnabled ? 'sound' : 'sound-off'}}"
+    >
+      {{soundEnabled ? '静音' : '取消静音'}}
+    </t-button>
+    <t-button size="small" bind:tap="onBindCode" class="action-btn">激活码</t-button>
+    <t-button size="small" bind:tap="onSelectLevel" class="action-btn">选关</t-button>
+    <t-button 
+      size="small" 
+      bind:tap="onNextQuestion" 
+      class="action-btn primary"
+      disabled="{{!answered}}"
+    >
+      下一关
+    </t-button>
+  </view>
+</view>
+
+<!-- 激活码输入弹窗 -->
+<t-dialog
+  visible="{{showCodeDialog}}"
+  title="绑定激活码"
+  confirm-btn="绑定"
+  cancel-btn="取消"
+  bind:confirm="onConfirmCode"
+  bind:cancel="onCancelCode"
+>
+  <input 
+    placeholder="请输入激活码" 
+    value="{{activationCode}}" 
+    bindinput="onCodeInput"
+    class="code-input"
+  />
+</t-dialog>
+
+<!-- 选关弹窗 -->
+<t-dialog
+  visible="{{showLevelDialog}}"
+  title="选择关卡"
+  confirm-btn="确定"
+  cancel-btn="取消"
+  bind:confirm="onConfirmLevel"
+  bind:cancel="onCancelLevel"
+>
+  <scroll-view scroll-y class="level-list">
+    <view 
+      wx:for="{{levels}}" 
+      wx:key="id"
+      class="level-item {{selectedLevelId === item.id ? 'selected' : ''}}"
+      bind:tap="onLevelTap"
+      data-level-id="{{item.id}}"
+    >
+      <text class="level-name">{{item.name}}</text>
+      <text class="level-progress">{{item.is_completed ? '已完成' : item.current_question + '/' + item.total_questions}}</text>
+    </view>
+  </scroll-view>
+</t-dialog>

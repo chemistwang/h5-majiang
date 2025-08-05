@@ -1,0 +1,37 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/question/index",
+    "pages/mistakes/index",
+    "pages/calendar/index",
+    "pages/compass/index",
+    "pages/videos/index",
+    "pages/ebook/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#fff",
+    "navigationBarTitleText": "麻将练习",
+    "navigationBarTextStyle": "black"
+  },
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "sitemapLocation": "sitemap.json",
+  "usingComponents": {
+    "t-button": "miniprogram_npm/tdesign-miniprogram/button/button",
+    "t-grid": "miniprogram_npm/tdesign-miniprogram/grid/grid",
+    "t-grid-item": "miniprogram_npm/tdesign-miniprogram/grid-item/grid-item",
+    "t-avatar": "miniprogram_npm/tdesign-miniprogram/avatar/avatar",
+    "t-progress": "miniprogram_npm/tdesign-miniprogram/progress/progress",
+    "t-tabs": "miniprogram_npm/tdesign-miniprogram/tabs/tabs",
+    "t-tab-panel": "miniprogram_npm/tdesign-miniprogram/tab-panel/tab-panel",
+    "t-cell": "miniprogram_npm/tdesign-miniprogram/cell/cell",
+    "t-dialog": "miniprogram_npm/tdesign-miniprogram/dialog/dialog",
+    "t-message": "miniprogram_npm/tdesign-miniprogram/message/message"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于财神方位功能"
+    }
+  }
+}
