@@ -1,7 +1,4 @@
 {
   "usingComponents": {
-    "t-dialog": "miniprogram_npm/tdesign-miniprogram/dialog/dialog",
-    "t-input": "miniprogram_npm/tdesign-miniprogram/input/input",
-    "t-button": "miniprogram_npm/tdesign-miniprogram/button/button"
   }
 }
