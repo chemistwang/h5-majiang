@@ -70,49 +70,18 @@ Page({
       this.setData({
         loading: false,
         error: true,
-        errorMessage: "加载题目失败，正在使用模拟数据",
+        errorMessage: "加载题目失败，请检查网络连接",
       });
 
       // 显示错误提示
       wx.showToast({
-        title: "网络错误，使用模拟数据",
+        title: "网络错误，请重试",
         icon: "none",
         duration: 2000,
       });
-
-      // 如果API调用失败，使用模拟数据作为fallback
-      this.loadMockQuestions();
     }
   },
 
-  loadMockQuestions() {
-    const mockQuestions = [];
-    const startIndex = (this.data.currentPage - 1) * 10;
-
-    for (let i = 1; i <= 10; i++) {
-      const questionNum = startIndex + i;
-      if (questionNum <= 100) {
-        // 限制模拟数据总数
-        mockQuestions.push({
-          id: questionNum,
-          questionIndex: questionNum,
-          title: `第${questionNum}题`,
-          image: "/images/question-placeholder.png",
-          level_id: Math.ceil(questionNum / 10),
-          category_name: "模拟分类",
-          correct_answer: "A",
-        });
-      }
-    }
-
-    this.setData({
-      questions: [...this.data.questions, ...mockQuestions],
-      currentPage: this.data.currentPage + 1,
-      totalCount: 100,
-      hasMore: this.data.questions.length + mockQuestions.length < 100,
-      loading: false,
-    });
-  },
 
   onQuestionTap(e) {
     const questionIndex = e.currentTarget.dataset.index;

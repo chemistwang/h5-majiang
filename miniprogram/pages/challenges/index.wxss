@@ -1,6 +1,6 @@
 .challenges-container {
   padding: 20rpx;
-  background-color: #f5f7fa;
+  background: #2D6DC0;
   min-height: 100vh;
 }
 

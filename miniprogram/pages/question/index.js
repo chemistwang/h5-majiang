@@ -87,8 +87,11 @@ Page({
       console.error('加载题目失败:', error);
       this.setData({ loading: false });
       
-      // 如果API调用失败，使用模拟数据
-      this.loadMockQuestion(questionIndex);
+      wx.showToast({
+        title: '加载题目失败',
+        icon: 'none',
+        duration: 2000
+      });
     }
   },
 
@@ -119,28 +122,6 @@ Page({
     return this.questionsList[index - 1] || null;
   },
 
-  loadMockQuestion(questionId) {
-    const mockQuestionData = {
-      title: `第${questionId}题`,
-      image: `/images/question-${questionId}.png`,
-      prompt: '这手牌，应该打哪一张？',
-      options: [
-        { id: 'A', text: 'A', image: `/images/option-${questionId}-a.png` },
-        { id: 'B', text: 'B', image: `/images/option-${questionId}-b.png` },
-        { id: 'C', text: 'C', image: `/images/option-${questionId}-c.png` },
-        { id: 'D', text: 'D', image: `/images/option-${questionId}-d.png` }
-      ]
-    };
-    
-    this.setData({
-      questionData: mockQuestionData,
-      correctAnswer: 'A',
-      selectedAnswer: '',
-      answered: false,
-      answerExplanation: '',
-      answerImage: ''
-    });
-  },
 
   async onOptionTap(e) {
     if (this.data.answered) return;
@@ -179,20 +160,14 @@ Page({
       
     } catch (error) {
       console.error('提交答案失败:', error);
-      // 如果API调用失败，使用默认答案显示逻辑
-      this.showDefaultAnswer(userAnswer);
+      wx.showToast({
+        title: '提交答案失败',
+        icon: 'none',
+        duration: 2000
+      });
     }
   },
 
-  showDefaultAnswer(userAnswer) {
-    const questionNum = this.data.currentQuestion;
-    const correctAnswer = this.data.correctAnswer;
-    
-    this.setData({
-      answerExplanation: `这道题的正确答案是${correctAnswer}。这是一道拆塔题目，需要根据手牌的情况选择最优的打出方式。`,
-      answerImage: `/images/answer-${questionNum}-${correctAnswer.toLowerCase()}.png`
-    });
-  },
 
   onNextQuestion() {
     if (!this.data.answered) return;
