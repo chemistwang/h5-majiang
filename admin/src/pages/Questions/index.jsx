@@ -189,22 +189,18 @@ const Questions = () => {
 
   const columns = [
     {
-      title: "ID",
-      dataIndex: "id",
-      width: 80,
-    },
-    {
-      title: "分类",
-      dataIndex: "category_name",
-      width: 100,
-      render: (text) => <Tag color="blue">{text}</Tag>,
-    },
-    {
       title: "关卡ID",
       dataIndex: "level_id",
       width: 100,
       align: "center",
       render: (text) => <Tag color="green">{text}</Tag>,
+    },
+    {
+      title: "分类",
+      dataIndex: "category_name",
+      width: 100,
+      align: "center",
+      render: (text) => <Tag color="blue">{text}</Tag>,
     },
     {
       title: "正确答案",
@@ -221,6 +217,7 @@ const Questions = () => {
       title: "创建时间",
       dataIndex: "created_at",
       width: 160,
+      align: "center",
       render: (text) => new Date(text).toLocaleString(),
     },
     {
