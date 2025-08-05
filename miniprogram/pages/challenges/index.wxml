@@ -1,7 +1,7 @@
 <view class="challenges-container">
   <!-- 顶部标题图片 -->
   <view class="header-section">
-    <image class="header-image" src="/images/mahjong-title.png" mode="aspectFit" />
+    <image class="header-image" src="/assets/title_bg.jpeg" mode="aspectFit" />
   </view>
   
   <!-- 题目总数显示 -->
