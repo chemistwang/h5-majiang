@@ -44,7 +44,6 @@ Page({
           return {
             id: question.id,
             questionIndex: questionIndex, // 用于显示题目序号和导航
-            title: `第${questionIndex}题`,
             image: question.question_image_url
               ? `${baseUrl}/api/uploads/${question.question_image_url}`
               : "/images/question-placeholder.png",
@@ -81,7 +80,6 @@ Page({
       });
     }
   },
-
 
   onQuestionTap(e) {
     const questionIndex = e.currentTarget.dataset.index;

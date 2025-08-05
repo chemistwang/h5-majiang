@@ -22,11 +22,7 @@
         <image class="question-image" src="{{item.image}}" mode="aspectFill" />
       </view>
       <view class="card-right">
-        <text class="question-title">{{item.title}}</text>
-        <view class="question-info" wx:if="{{item.category_name}}">
-          <text class="category-name">{{item.category_name}}</text>
-          <text class="level-id">关卡{{item.level_id}}</text>
-        </view>
+        <text class="level-id">第{{item.level_id}}题</text>
       </view>
     </view>
   </view>

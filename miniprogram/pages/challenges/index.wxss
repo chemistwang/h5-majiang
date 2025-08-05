@@ -17,12 +17,14 @@
 .count-section {
   text-align: center;
   margin-bottom: 30rpx;
+  background: #14359B;
+  padding: 20rpx;
+  border-radius: 10rpx;
 }
 
 .count-text {
   font-size: 32rpx;
-  color: #4A90E2;
-  font-weight: bold;
+  color: #fff;
 }
 
 .questions-grid {
@@ -32,7 +34,7 @@
 }
 
 .question-card {
-  background: white;
+  background: #7EA4D5;
   border-radius: 15rpx;
   box-shadow: 0 4rpx 12rpx rgba(74, 144, 226, 0.1);
   padding: 20rpx;
@@ -58,6 +60,9 @@
 
 .card-right {
   flex: 1;
+  color: #fff;
+  font-weight: bold;
+  letter-spacing: 4rpx
 }
 
 .question-title {
@@ -81,13 +86,7 @@
   border-radius: 8rpx;
 }
 
-.level-id {
-  font-size: 22rpx;
-  color: #666;
-  background-color: #f0f0f0;
-  padding: 4rpx 8rpx;
-  border-radius: 8rpx;
-}
+
 
 .loading-section {
   display: flex;
