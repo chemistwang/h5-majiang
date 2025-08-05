@@ -1,5 +1,5 @@
 const Router = require("koa-router");
-const authRoutes = require("./auth");
+const wxRoutes = require("./wx");
 const userRoutes = require("./user");
 const categoryRoutes = require("./category");
 const questionRoutes = require("./question");
@@ -10,21 +10,8 @@ const router = new Router({
   prefix: "/api",
 });
 
-// 健康检查
-router.get("/health", (ctx) => {
-  ctx.body = {
-    code: 200,
-    message: "服务运行正常",
-    data: {
-      status: "ok",
-      timestamp: new Date().toISOString(),
-    },
-  };
-});
-
 // 路由模块
-router.use("/auth", authRoutes.routes(), authRoutes.allowedMethods());
-router.use("/user", userRoutes.routes(), userRoutes.allowedMethods());
+router.use("/admin", adminRoutes.routes(), adminRoutes.allowedMethods());
 router.use(
   "/categories",
   categoryRoutes.routes(),
@@ -36,6 +23,6 @@ router.use(
   questionRoutes.allowedMethods()
 );
 router.use("/upload", uploadRoutes.routes(), uploadRoutes.allowedMethods());
-router.use("/admin", adminRoutes.routes(), adminRoutes.allowedMethods());
+router.use("/user", userRoutes.routes(), userRoutes.allowedMethods());
 
 module.exports = router;

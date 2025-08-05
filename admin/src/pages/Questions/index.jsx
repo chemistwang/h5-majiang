@@ -60,7 +60,7 @@ const Questions = () => {
         level_id: selectedLevel,
       };
 
-      const response = await axios.get("/api/admin/questions", { params });
+      const response = await axios.get("/api/questions", { params });
       setQuestions(response.data.data.questions);
       setTotal(response.data.data.total);
     } catch (error) {
@@ -116,7 +116,7 @@ const Questions = () => {
     form.setFieldsValue({
       ...record,
       category_id: record.category_id?.toString(),
-      level_id: record.level_id?.toString(),
+      level_id: record.level_id,
     });
     fetchLevels(record.category_id);
     setModalVisible(true);
@@ -124,7 +124,7 @@ const Questions = () => {
 
   const handleDelete = async (id) => {
     try {
-      await axios.delete(`/api/admin/questions/${id}`);
+      await axios.delete(`/api/questions/${id}`);
       message.success("删除成功");
       fetchQuestions();
     } catch (error) {
@@ -135,10 +135,10 @@ const Questions = () => {
   const handleSubmit = async (values) => {
     try {
       if (editingQuestion) {
-        await axios.put(`/api/admin/questions/${editingQuestion.id}`, values);
+        await axios.put(`/api/questions/${editingQuestion.id}`, values);
         message.success("更新成功");
       } else {
-        await axios.post("/api/admin/questions", values);
+        await axios.post("/api/questions", values);
         message.success("添加成功");
       }
 
@@ -197,9 +197,10 @@ const Questions = () => {
       render: (text) => <Tag color="blue">{text}</Tag>,
     },
     {
-      title: "关卡",
-      dataIndex: "level_name",
-      width: 120,
+      title: "关卡ID",
+      dataIndex: "level_id",
+      width: 100,
+      align: "center",
       render: (text) => <Tag color="green">{text}</Tag>,
     },
     {
@@ -360,6 +361,20 @@ const Questions = () => {
                 </Select.Option>
               ))}
             </Select>
+          </Form.Item>
+
+          <Form.Item
+            label="关卡ID"
+            name="level_id"
+            rules={[
+              { required: true, message: "请输入关卡ID" },
+              {
+                pattern: /^[1-9]\d*$/,
+                message: "关卡ID必须是正整数",
+              },
+            ]}
+          >
+            <Input placeholder="请输入关卡ID（正整数）" type="number" min="1" />
           </Form.Item>
           <Form.Item
             label="题目图片"

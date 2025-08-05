@@ -2,7 +2,6 @@
 
 -- 清理已存在的数据（按依赖关系倒序删除）
 DELETE FROM questions;
-DELETE FROM levels;
 DELETE FROM categories;
 DELETE FROM users;
 DELETE FROM admins;
@@ -10,7 +9,6 @@ DELETE FROM admins;
 -- 重置序列
 ALTER SEQUENCE users_id_seq RESTART WITH 1;
 ALTER SEQUENCE categories_id_seq RESTART WITH 1;
-ALTER SEQUENCE levels_id_seq RESTART WITH 1;
 ALTER SEQUENCE questions_id_seq RESTART WITH 1;
 ALTER SEQUENCE admins_id_seq RESTART WITH 1;
 
