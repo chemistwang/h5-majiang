@@ -4,8 +4,6 @@
 DROP TABLE IF EXISTS questions CASCADE;
 DROP TABLE IF EXISTS categories CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
-DROP TABLE IF EXISTS videos CASCADE;
-DROP TABLE IF EXISTS ebooks CASCADE;
 DROP TABLE IF EXISTS admins CASCADE;
 
 -- 删除已存在的函数
@@ -38,21 +36,22 @@ CREATE TABLE categories (
 
 -- 题目表
 CREATE TABLE questions (
-  id SERIAL PRIMARY KEY,
-  category_id INTEGER REFERENCES categories(id) ON DELETE CASCADE,
-  level_id INTEGER REFERENCES levels(id) ON DELETE CASCADE,
-  question_image_url TEXT NOT NULL, -- 题干麻将牌型图片
-  option_a_image TEXT NOT NULL, -- 选项A麻将牌图片
-  option_b_image TEXT NOT NULL,
-  option_c_image TEXT NOT NULL,
-  option_d_image TEXT NOT NULL,
-  correct_answer CHAR(1) CHECK (correct_answer IN ('A','B','C','D')),
-  explanation TEXT, -- 解答内容
-  audio_url TEXT, -- 解答音频
-  difficulty INTEGER DEFAULT 1,
-  sort_order INTEGER DEFAULT 0,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    id SERIAL PRIMARY KEY,
+    category_id INTEGER REFERENCES categories(id) ON DELETE CASCADE,
+    level_id INTEGER NOT NULL CHECK (level_id > 0),  -- 正整数，不再为外键
+    question_image_url TEXT NOT NULL, -- 题干麻将牌型图片
+    option_a_image TEXT NOT NULL, -- 选项A麻将牌图片
+    option_b_image TEXT NOT NULL,
+    option_c_image TEXT NOT NULL,
+    option_d_image TEXT NOT NULL,
+    correct_answer CHAR(1) CHECK (correct_answer IN ('A','B','C','D')),
+    explanation TEXT, -- 解答内容
+    audio_url TEXT, -- 解答音频
+    difficulty INTEGER DEFAULT 1,
+    sort_order INTEGER DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
 
 -- 管理员表
 CREATE TABLE admins (
