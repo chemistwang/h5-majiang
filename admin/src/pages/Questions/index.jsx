@@ -177,20 +177,6 @@ const Questions = () => {
       width: 80,
     },
     {
-      title: "题目图片",
-      dataIndex: "question_image_url",
-      width: 120,
-      render: (url) => (
-        <Image
-          width={80}
-          height={60}
-          src={url}
-          fallback="/default-question.png"
-          style={{ objectFit: "cover", borderRadius: 4 }}
-        />
-      ),
-    },
-    {
       title: "分类",
       dataIndex: "category_name",
       width: 100,
@@ -213,12 +199,6 @@ const Questions = () => {
           {text}
         </Tag>
       ),
-    },
-    {
-      title: "排序",
-      dataIndex: "sort_order",
-      width: 80,
-      align: "center",
     },
     {
       title: "创建时间",
