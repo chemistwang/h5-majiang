@@ -149,7 +149,7 @@ const Questions = () => {
     }
   };
 
-  const uploadProps = {
+  const createUploadProps = (fieldName) => ({
     name: "file",
     action: "/api/upload/single",
     headers: {
@@ -168,7 +168,24 @@ const Questions = () => {
       }
       return isImage && isLt5M;
     },
-  };
+    onChange: (info) => {
+      if (info.file.status === "done") {
+        const response = info.file.response;
+        if (response.code === 200) {
+          // 存储文件名而不是完整URL
+          form.setFieldsValue({
+            [fieldName]: response.data.filename,
+          });
+          message.success(`${info.file.name} 上传成功`);
+        } else {
+          message.error(response.message || "上传失败");
+        }
+      } else if (info.file.status === "error") {
+        message.error(`${info.file.name} 上传失败`);
+      }
+    },
+    showUploadList: false, // 不显示上传列表，避免UI混乱
+  });
 
   const columns = [
     {
@@ -361,7 +378,7 @@ const Questions = () => {
             name="question_image_url"
             rules={[{ required: true, message: "请上传题目图片" }]}
           >
-            <Upload {...uploadProps}>
+            <Upload {...createUploadProps("question_image_url")}>
               <Button icon={<UploadOutlined />}>上传题目图片</Button>
             </Upload>
           </Form.Item>
@@ -374,7 +391,7 @@ const Questions = () => {
               name="option_a_image"
               rules={[{ required: true, message: "请上传选项A图片" }]}
             >
-              <Upload {...uploadProps}>
+              <Upload {...createUploadProps("option_a_image")}>
                 <Button icon={<UploadOutlined />}>选项A</Button>
               </Upload>
             </Form.Item>
@@ -384,7 +401,7 @@ const Questions = () => {
               name="option_b_image"
               rules={[{ required: true, message: "请上传选项B图片" }]}
             >
-              <Upload {...uploadProps}>
+              <Upload {...createUploadProps("option_b_image")}>
                 <Button icon={<UploadOutlined />}>选项B</Button>
               </Upload>
             </Form.Item>
@@ -394,7 +411,7 @@ const Questions = () => {
               name="option_c_image"
               rules={[{ required: true, message: "请上传选项C图片" }]}
             >
-              <Upload {...uploadProps}>
+              <Upload {...createUploadProps("option_c_image")}>
                 <Button icon={<UploadOutlined />}>选项C</Button>
               </Upload>
             </Form.Item>
@@ -404,7 +421,7 @@ const Questions = () => {
               name="option_d_image"
               rules={[{ required: true, message: "请上传选项D图片" }]}
             >
-              <Upload {...uploadProps}>
+              <Upload {...createUploadProps("option_d_image")}>
                 <Button icon={<UploadOutlined />}>选项D</Button>
               </Upload>
             </Form.Item>
@@ -428,7 +445,7 @@ const Questions = () => {
           </Form.Item>
 
           <Form.Item label="解答音频" name="audio_url">
-            <Upload {...uploadProps}>
+            <Upload {...createUploadProps("audio_url")}>
               <Button icon={<UploadOutlined />}>上传音频文件</Button>
             </Upload>
           </Form.Item>

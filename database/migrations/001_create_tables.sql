@@ -30,7 +30,6 @@ CREATE TABLE categories (
   code VARCHAR(20) UNIQUE NOT NULL,
   description TEXT,
   is_active BOOLEAN DEFAULT true,
-  sort_order INTEGER DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -48,7 +47,6 @@ CREATE TABLE questions (
     explanation TEXT, -- 解答内容
     audio_url TEXT, -- 解答音频
     difficulty INTEGER DEFAULT 1,
-    sort_order INTEGER DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

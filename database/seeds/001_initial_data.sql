@@ -13,9 +13,9 @@ ALTER SEQUENCE questions_id_seq RESTART WITH 1;
 ALTER SEQUENCE admins_id_seq RESTART WITH 1;
 
 -- 插入题目分类
-INSERT INTO categories (name, code, description, sort_order) VALUES
-('拆塔练习', 'demolition', '麻将拆塔练习，提升基础技能', 1),
-('红中模式', 'hongzhong', '红中麻将玩法练习', 2);
+INSERT INTO categories (name, code, description) VALUES
+('拆塔练习', 'demolition', '麻将拆塔练习，提升基础技能'),
+('红中模式', 'hongzhong', '红中麻将玩法练习');
 
 
 -- 插入管理员账户（密码：admin123，实际使用时应该加密）

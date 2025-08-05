@@ -47,7 +47,7 @@ router.get("/", adminAuth, async (ctx) => {
       LEFT JOIN categories c ON q.category_id = c.id
       LEFT JOIN levels l ON q.level_id = l.id
       ${whereClause}
-      ORDER BY q.category_id, q.level_id, q.sort_order, q.id
+      ORDER BY q.category_id, q.level_id, q.id
       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
     `;
 
@@ -92,7 +92,6 @@ router.post("/", adminAuth, async (ctx) => {
       correct_answer,
       explanation,
       audio_url,
-      sort_order = 0,
     } = ctx.request.body;
 
     // 验证必填字段
@@ -142,7 +141,7 @@ router.post("/", adminAuth, async (ctx) => {
       `INSERT INTO questions (
         category_id, level_id, question_image_url, 
         option_a_image, option_b_image, option_c_image, option_d_image,
-        correct_answer, explanation, audio_url, sort_order
+        correct_answer, explanation, audio_url
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) 
       RETURNING *`,
       [
@@ -156,7 +155,6 @@ router.post("/", adminAuth, async (ctx) => {
         correct_answer,
         explanation,
         audio_url,
-        sort_order,
       ]
     );
 
@@ -192,7 +190,6 @@ router.put("/:id", adminAuth, async (ctx) => {
       explanation,
       audio_url,
       difficulty,
-      sort_order,
     } = ctx.request.body;
 
     // 验证题目是否存在
@@ -247,8 +244,7 @@ router.put("/:id", adminAuth, async (ctx) => {
         correct_answer = COALESCE($8, correct_answer),
         explanation = COALESCE($9, explanation),
         audio_url = COALESCE($10, audio_url),
-        difficulty = COALESCE($11, difficulty),
-        sort_order = COALESCE($12, sort_order)
+        difficulty = COALESCE($11, difficulty)
       WHERE id = $13 
       RETURNING *`,
       [
@@ -263,7 +259,6 @@ router.put("/:id", adminAuth, async (ctx) => {
         explanation,
         audio_url,
         difficulty,
-        sort_order,
         id,
       ]
     );
@@ -360,36 +355,6 @@ router.get("/:id", adminAuth, async (ctx) => {
     ctx.body = {
       code: 500,
       message: "获取题目详情失败",
-      data: null,
-    };
-  }
-});
-
-// 获取关卡题目列表
-router.get("/level/:levelId", adminAuth, async (ctx) => {
-  const levelId = ctx.params.levelId;
-
-  try {
-    const result = await pool.query(
-      `SELECT id, question_image_url, option_a_image, option_b_image, 
-              option_c_image, option_d_image, sort_order
-       FROM questions 
-       WHERE level_id = $1 
-       ORDER BY sort_order ASC`,
-      [levelId]
-    );
-
-    ctx.body = {
-      code: 200,
-      message: "获取题目列表成功",
-      data: result.rows,
-    };
-  } catch (error) {
-    console.error("获取题目列表错误:", error);
-    ctx.status = 500;
-    ctx.body = {
-      code: 500,
-      message: "获取题目列表失败",
       data: null,
     };
   }

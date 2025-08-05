@@ -88,8 +88,7 @@ categories (
   name VARCHAR(50) NOT NULL, -- 拆塔练习/红中模式/卡五星/四川麻将/捉鸡模式
   code VARCHAR(20) UNIQUE NOT NULL,
   description TEXT,
-  is_active BOOLEAN DEFAULT true,
-  sort_order INTEGER DEFAULT 0
+  is_active BOOLEAN DEFAULT true
 );
 
 -- 关卡表
@@ -117,7 +116,6 @@ questions (
   explanation TEXT, -- 解答内容
   audio_url TEXT, -- 解答音频
   difficulty INTEGER DEFAULT 1,
-  sort_order INTEGER DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -165,7 +163,6 @@ videos (
   video_url TEXT NOT NULL,
   thumbnail_url TEXT,
   duration INTEGER, -- 视频时长(秒)
-  sort_order INTEGER DEFAULT 0,
   is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -178,7 +175,6 @@ ebooks (
   content TEXT, -- 富文本内容
   cover_image TEXT,
   page_count INTEGER,
-  sort_order INTEGER DEFAULT 0,
   is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
