@@ -34,7 +34,29 @@ app.use(cors({
   allowHeaders: ['Content-Type', 'Authorization', 'Accept']
 }));
 app.use(bodyParser());
-app.use(serve(path.join(__dirname, '../uploads')));
+
+// 静态文件服务 - 处理 /api/uploads 路径
+app.use(async (ctx, next) => {
+  if (ctx.path.startsWith('/api/uploads/')) {
+    // 直接服务静态文件
+    const filename = ctx.path.replace('/api/uploads/', '');
+    const filePath = path.join(__dirname, '../uploads', filename);
+    
+    try {
+      const fs = require('fs');
+      if (fs.existsSync(filePath)) {
+        ctx.type = path.extname(filename);
+        ctx.body = fs.createReadStream(filePath);
+        return;
+      }
+    } catch (error) {
+      console.error('静态文件服务错误:', error);
+    }
+    ctx.status = 404;
+    return;
+  }
+  await next();
+});
 
 // 路由
 app.use(routes.routes());

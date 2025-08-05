@@ -108,7 +108,7 @@ router.post('/single', upload.single('file'), async (ctx) => {
         originalname: uploadedFile.originalname,
         size: uploadedFile.size,
         hash: fileHash,
-        url: `/uploads/${finalFileName}`
+        url: `/api/uploads/${finalFileName}`
       }
     };
 

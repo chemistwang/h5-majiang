@@ -113,19 +113,19 @@ const Questions = () => {
     // 设置预览图片（使用完整URL路径）
     setPreviewImages({
       question_image_url: record.question_image_url
-        ? `/uploads/${record.question_image_url}`
+        ? `/api/uploads/${record.question_image_url}`
         : "",
       option_a_image: record.option_a_image
-        ? `/uploads/${record.option_a_image}`
+        ? `/api/uploads/${record.option_a_image}`
         : "",
       option_b_image: record.option_b_image
-        ? `/uploads/${record.option_b_image}`
+        ? `/api/uploads/${record.option_b_image}`
         : "",
       option_c_image: record.option_c_image
-        ? `/uploads/${record.option_c_image}`
+        ? `/api/uploads/${record.option_c_image}`
         : "",
       option_d_image: record.option_d_image
-        ? `/uploads/${record.option_d_image}`
+        ? `/api/uploads/${record.option_d_image}`
         : "",
     });
     setModalVisible(true);
