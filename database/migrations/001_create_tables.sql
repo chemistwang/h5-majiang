@@ -1,9 +1,6 @@
 -- 麻将练习小程序数据库表结构
 
 -- 删除已存在的表（按依赖关系倒序删除）
-DROP TABLE IF EXISTS answer_records CASCADE;
-DROP TABLE IF EXISTS user_progress CASCADE;
-DROP TABLE IF EXISTS wrong_questions CASCADE;
 DROP TABLE IF EXISTS questions CASCADE;
 DROP TABLE IF EXISTS categories CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
@@ -57,45 +54,6 @@ CREATE TABLE questions (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 用户答题记录
-CREATE TABLE answer_records (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-  question_id INTEGER REFERENCES questions(id) ON DELETE CASCADE,
-  level_id INTEGER REFERENCES levels(id) ON DELETE CASCADE,
-  user_answer CHAR(1),
-  is_correct BOOLEAN,
-  answer_time INTEGER, -- 答题用时(秒)
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
--- 用户关卡进度
-CREATE TABLE user_progress (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-  level_id INTEGER REFERENCES levels(id) ON DELETE CASCADE,
-  current_question INTEGER DEFAULT 1,
-  correct_count INTEGER DEFAULT 0,
-  total_questions INTEGER,
-  is_completed BOOLEAN DEFAULT false,
-  completed_at TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE(user_id, level_id)
-);
-
--- 错题记录
-CREATE TABLE wrong_questions (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-  question_id INTEGER REFERENCES questions(id) ON DELETE CASCADE,
-  category_id INTEGER REFERENCES categories(id) ON DELETE CASCADE,
-  wrong_count INTEGER DEFAULT 1,
-  last_wrong_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  is_mastered BOOLEAN DEFAULT false,
-  UNIQUE(user_id, question_id)
-);
-
-
 -- 管理员表
 CREATE TABLE admins (
   id SERIAL PRIMARY KEY,
@@ -111,9 +69,6 @@ CREATE TABLE admins (
 CREATE INDEX idx_users_openid ON users(openid);
 CREATE INDEX idx_users_user_id ON users(user_id);
 CREATE INDEX idx_questions_category_level ON questions(category_id, level_id);
-CREATE INDEX idx_answer_records_user ON answer_records(user_id);
-CREATE INDEX idx_user_progress_user ON user_progress(user_id);
-CREATE INDEX idx_wrong_questions_user_category ON wrong_questions(user_id, category_id);
 
 -- 添加更新时间触发器
 CREATE OR REPLACE FUNCTION update_updated_at_column()
@@ -124,9 +79,7 @@ BEGIN
 END;
 $$ language 'plpgsql';
 
-DROP TRIGGER IF EXISTS update_user_progress_updated_at ON user_progress;
 CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER update_user_progress_updated_at BEFORE UPDATE ON user_progress FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- 创建用户ID生成函数
 CREATE OR REPLACE FUNCTION generate_user_id() RETURNS TEXT AS $$

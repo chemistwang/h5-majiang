@@ -3,7 +3,6 @@ const authRoutes = require("./auth");
 const userRoutes = require("./user");
 const categoryRoutes = require("./category");
 const questionRoutes = require("./question");
-const answerRoutes = require("./answer");
 const uploadRoutes = require("./upload");
 const adminRoutes = require("./admin");
 
@@ -36,7 +35,6 @@ router.use(
   questionRoutes.routes(),
   questionRoutes.allowedMethods()
 );
-router.use("/answer", answerRoutes.routes(), answerRoutes.allowedMethods());
 router.use("/upload", uploadRoutes.routes(), uploadRoutes.allowedMethods());
 router.use("/admin", adminRoutes.routes(), adminRoutes.allowedMethods());
 

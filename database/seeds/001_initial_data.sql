@@ -1,9 +1,6 @@
 -- 初始化基础数据
 
 -- 清理已存在的数据（按依赖关系倒序删除）
-DELETE FROM answer_records;
-DELETE FROM user_progress;
-DELETE FROM wrong_questions;
 DELETE FROM questions;
 DELETE FROM levels;
 DELETE FROM categories;
@@ -15,9 +12,6 @@ ALTER SEQUENCE users_id_seq RESTART WITH 1;
 ALTER SEQUENCE categories_id_seq RESTART WITH 1;
 ALTER SEQUENCE levels_id_seq RESTART WITH 1;
 ALTER SEQUENCE questions_id_seq RESTART WITH 1;
-ALTER SEQUENCE answer_records_id_seq RESTART WITH 1;
-ALTER SEQUENCE user_progress_id_seq RESTART WITH 1;
-ALTER SEQUENCE wrong_questions_id_seq RESTART WITH 1;
 ALTER SEQUENCE admins_id_seq RESTART WITH 1;
 
 -- 插入题目分类
