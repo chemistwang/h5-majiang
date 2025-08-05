@@ -1,7 +1,7 @@
 {
   "pages": [
     "pages/challenges/index",
-    "pages/activation/index", 
+    "pages/activation/index",
     "pages/tools/index",
     "pages/question/index",
     "pages/mistakes/index"
@@ -20,15 +20,21 @@
     "list": [
       {
         "pagePath": "pages/challenges/index",
-        "text": "拆塔闯关"
+        "text": "拆塔闯关",
+        "iconPath": "/assets/icons/home.png",
+        "selectedIconPath": "/assets/icons/home-active.png"
       },
       {
-        "pagePath": "pages/activation/index", 
-        "text": "激活码"
+        "pagePath": "pages/activation/index",
+        "text": "激活码",
+        "iconPath": "/assets/icons/key.png",
+        "selectedIconPath": "/assets/icons/key-active.png"
       },
       {
         "pagePath": "pages/tools/index",
-        "text": "更多工具"
+        "text": "更多工具",
+        "iconPath": "/assets/icons/app.png",
+        "selectedIconPath": "/assets/icons/app-active.png"
       }
     ]
   },
@@ -47,6 +53,5 @@
     "t-dialog": "miniprogram_npm/tdesign-miniprogram/dialog/dialog",
     "t-message": "miniprogram_npm/tdesign-miniprogram/message/message"
   },
-  "permission": {
-  }
+  "permission": {}
 }
