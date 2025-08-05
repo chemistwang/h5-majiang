@@ -5,7 +5,7 @@ const pool = require("../../config/database");
 const router = new Router();
 
 // 获取题目列表
-router.get("/", adminAuth, async (ctx) => {
+router.get("/", async (ctx) => {
   try {
     const { category_id, level_id, page = 1, limit = 20 } = ctx.query;
     const offset = (page - 1) * limit;

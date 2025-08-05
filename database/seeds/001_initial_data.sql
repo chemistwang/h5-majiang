@@ -14,7 +14,7 @@ ALTER SEQUENCE admins_id_seq RESTART WITH 1;
 
 -- 插入题目分类
 INSERT INTO categories (name, code, description) VALUES
-('拆塔练习', 'demolition', '麻将拆塔练习，提升基础技能'),
+('拆塔练习', 'chaita', '麻将拆塔练习，提升基础技能'),
 ('红中模式', 'hongzhong', '红中麻将玩法练习');
 
 

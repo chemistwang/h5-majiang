@@ -16,15 +16,31 @@
       wx:for="{{questions}}" 
       wx:key="id"
       bindtap="onQuestionTap"
-      data-id="{{item.id}}"
+      data-index="{{item.questionIndex}}"
     >
       <view class="card-left">
         <image class="question-image" src="{{item.image}}" mode="aspectFill" />
       </view>
       <view class="card-right">
         <text class="question-title">{{item.title}}</text>
+        <view class="question-info" wx:if="{{item.category_name}}">
+          <text class="category-name">{{item.category_name}}</text>
+          <text class="level-id">关卡{{item.level_id}}</text>
+        </view>
       </view>
     </view>
+  </view>
+  
+  <!-- 错误状态 -->
+  <view class="error-section" wx:if="{{error && questions.length === 0}}">
+    <text class="error-message">{{errorMessage}}</text>
+    <button class="retry-button" bindtap="onRetry">重试</button>
+  </view>
+  
+  <!-- 空状态 -->
+  <view class="empty-section" wx:if="{{!loading && !error && questions.length === 0}}">
+    <text class="empty-message">暂无题目数据</text>
+    <button class="retry-button" bindtap="onRetry">刷新</button>
   </view>
   
   <!-- 加载更多 -->

@@ -4,19 +4,19 @@ const app = getApp();
 class API {
   static request(options) {
     return new Promise((resolve, reject) => {
-      const { url, method = 'GET', data = {}, needAuth = true } = options;
-      
+      const { url, method = "GET", data = {}, needAuth = true } = options;
+
       const header = {
-        'content-type': 'application/json'
+        "content-type": "application/json",
       };
-      
+
       if (needAuth) {
-        const token = wx.getStorageSync('token');
+        const token = wx.getStorageSync("token");
         if (token) {
-          header['Authorization'] = `Bearer ${token}`;
+          header["Authorization"] = `Bearer ${token}`;
         }
       }
-      
+
       wx.request({
         url: `${app.globalData.baseUrl}${url}`,
         method,
@@ -31,95 +31,110 @@ class API {
             reject(res.data);
           } else {
             wx.showToast({
-              title: res.data.message || '请求失败',
-              icon: 'none'
+              title: res.data.message || "请求失败",
+              icon: "none",
             });
             reject(res.data);
           }
         },
         fail: (err) => {
           wx.showToast({
-            title: '网络请求失败',
-            icon: 'none'
+            title: "网络请求失败",
+            icon: "none",
           });
           reject(err);
-        }
+        },
       });
     });
   }
-  
+
   static handleUnauthorized() {
-    wx.removeStorageSync('token');
+    wx.removeStorageSync("token");
     app.globalData.isLoggedIn = false;
     app.globalData.userInfo = null;
-    
+
     // 重新登录
     this.login();
   }
-  
+
   static login() {
     wx.login({
       success: async (res) => {
         try {
           const result = await app.login(res.code);
           wx.showToast({
-            title: '登录成功',
-            icon: 'success'
+            title: "登录成功",
+            icon: "success",
           });
         } catch (error) {
           wx.showToast({
-            title: '登录失败',
-            icon: 'none'
+            title: "登录失败",
+            icon: "none",
           });
         }
-      }
+      },
     });
   }
-  
+
   // 用户相关API
   static getUserProfile() {
-    return this.request({ url: '/user/profile' });
+    return this.request({ url: "/user/profile" });
   }
-  
+
   static updateUserProfile(data) {
-    return this.request({ 
-      url: '/user/profile', 
-      method: 'PUT', 
-      data 
+    return this.request({
+      url: "/user/profile",
+      method: "PUT",
+      data,
     });
   }
-  
+
   static bindActivationCode(activation_code) {
     return this.request({
-      url: '/user/activation',
-      method: 'POST',
-      data: { activation_code }
+      url: "/user/activation",
+      method: "POST",
+      data: { activation_code },
     });
   }
-  
+
   // 分类和关卡API
   static getCategories() {
-    return this.request({ 
-      url: '/categories',
-      needAuth: false 
+    return this.request({
+      url: "/categories",
+      needAuth: false,
     });
   }
-  
 
-  
   static getLevelDetail(levelId) {
     return this.request({ url: `/levels/${levelId}` });
   }
-  
+
   // 题目相关API
-  static getQuestions(levelId) {
+  static getQuestions(options = {}) {
+    const { page = 1, limit = 10, category_id, search } = options;
+    return this.request({
+      url: "/questions",
+      method: "GET",
+      data: { page, limit, category_id, search },
+      needAuth: false,
+    });
+  }
+
+  static getQuestionsByLevel(levelId) {
     return this.request({ url: `/questions/level/${levelId}` });
   }
-  
+
   static getQuestionDetail(questionId) {
     return this.request({ url: `/questions/${questionId}` });
   }
 
+  static submitAnswer(data) {
+    return this.request({
+      url: "/user/answer",
+      method: "POST",
+      data,
+    });
+  }
 }
 
 module.exports = API;
