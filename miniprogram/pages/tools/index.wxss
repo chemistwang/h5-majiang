@@ -1,0 +1,47 @@
+.tools-container {
+  padding: 20rpx;
+  background-color: #f5f7fa;
+  min-height: 100vh;
+}
+
+.tools-grid {
+  background: white;
+  border-radius: 15rpx;
+  padding: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(74, 144, 226, 0.1);
+}
+
+.tool-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30rpx 20rpx;
+  transition: transform 0.2s ease;
+}
+
+.tool-item:active {
+  transform: scale(0.95);
+}
+
+.tool-icon {
+  width: 80rpx;
+  height: 80rpx;
+  margin-bottom: 20rpx;
+  border-radius: 15rpx;
+  background-color: #e8f2ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tool-icon image {
+  width: 50rpx;
+  height: 50rpx;
+}
+
+.tool-name {
+  font-size: 24rpx;
+  color: #333;
+  text-align: center;
+  line-height: 1.4;
+}

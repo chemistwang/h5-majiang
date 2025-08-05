@@ -1,0 +1,19 @@
+<view class="tools-container">
+  <view class="tools-grid">
+    <t-grid column="{{4}}" border="{{false}}">
+      <t-grid-item 
+        wx:for="{{tools}}" 
+        wx:key="id"
+        bindtap="onToolTap"
+        data-tool="{{item}}"
+      >
+        <view class="tool-item">
+          <view class="tool-icon">
+            <image src="{{item.icon}}" mode="aspectFit" />
+          </view>
+          <view class="tool-name">{{item.name}}</view>
+        </view>
+      </t-grid-item>
+    </t-grid>
+  </view>
+</view>

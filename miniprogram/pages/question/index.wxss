@@ -1,44 +1,47 @@
-/* question.wxss */
-.container {
+.question-container {
   padding: 20rpx;
-  background-color: #f5f5f5;
+  background-color: #f5f7fa;
   min-height: 100vh;
 }
 
-.progress-section {
-  margin-bottom: 30rpx;
-  padding: 20rpx;
-  background: white;
-  border-radius: 15rpx;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
-}
-
-.progress-bar {
-  margin-bottom: 15rpx;
-}
-
-.progress-text {
-  font-size: 28rpx;
-  color: #666;
+/* 第1部分：标题 */
+.title-section {
   text-align: center;
-  display: block;
+  margin-bottom: 30rpx;
 }
 
-.question-section {
-  margin-bottom: 30rpx;
-  padding: 30rpx;
-  background: white;
-  border-radius: 15rpx;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+.question-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #4A90E2;
+}
+
+/* 第2部分：题干图片 */
+.question-image-section {
   text-align: center;
+  margin-bottom: 30rpx;
 }
 
 .question-image {
-  width: 100%;
-  max-height: 400rpx;
-  border-radius: 10rpx;
+  width: 600rpx;
+  height: 300rpx;
+  border-radius: 15rpx;
+  background-color: #e8f2ff;
 }
 
+/* 第3部分：提示文字 */
+.prompt-section {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.prompt-text {
+  font-size: 32rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 第4部分：选项ABCD */
 .options-section {
   margin-bottom: 30rpx;
 }
@@ -50,153 +53,198 @@
 }
 
 .option-item {
-  position: relative;
-  padding: 20rpx;
   background: white;
   border-radius: 15rpx;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+  padding: 20rpx;
   text-align: center;
+  box-shadow: 0 4rpx 12rpx rgba(74, 144, 226, 0.1);
   transition: all 0.3s ease;
-  border: 3rpx solid transparent;
 }
 
 .option-item.selected {
-  border-color: #667eea;
+  border: 3rpx solid #4A90E2;
   transform: scale(1.02);
 }
 
-.option-item.correct {
-  border-color: #52c41a;
-  background: #f6ffed;
-}
-
-.option-item.wrong {
-  border-color: #ff4d4f;
-  background: #fff2f0;
+.option-item:active {
+  transform: scale(0.98);
 }
 
 .option-label {
   display: block;
-  font-size: 32rpx;
+  font-size: 28rpx;
   font-weight: bold;
-  color: #333;
+  color: #4A90E2;
   margin-bottom: 15rpx;
 }
 
 .option-image {
-  width: 100%;
+  width: 120rpx;
   height: 120rpx;
   border-radius: 8rpx;
+  background-color: #f0f8ff;
 }
 
-.result-icon {
-  position: absolute;
-  top: 10rpx;
-  right: 10rpx;
+/* 第5部分：答案区域 */
+.answer-section {
+  background: white;
+  border-radius: 15rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(74, 144, 226, 0.1);
 }
 
-.correct-icon, .wrong-icon {
-  font-size: 40rpx;
+.answer-title {
+  text-align: center;
+  margin-bottom: 20rpx;
+}
+
+.answer-title text {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #4A90E2;
+}
+
+.answer-image-section {
+  text-align: center;
+  margin-bottom: 20rpx;
+}
+
+.answer-image {
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: 10rpx;
+  background-color: #f0f8ff;
+}
+
+.audio-section {
+  text-align: center;
+  margin-bottom: 20rpx;
+}
+
+.audio-btn {
+  background: linear-gradient(135deg, #4A90E2 0%, #2E5BBA 100%);
+  color: white;
+  border: none;
+  border-radius: 25rpx;
+  padding: 15rpx 40rpx;
+  font-size: 28rpx;
 }
 
 .explanation-section {
   margin-bottom: 30rpx;
-  padding: 25rpx;
-  background: white;
-  border-radius: 15rpx;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
-}
-
-.explanation-content {
-  display: flex;
-  flex-direction: column;
-  gap: 20rpx;
 }
 
 .explanation-text {
   font-size: 28rpx;
+  color: #666;
   line-height: 1.6;
-  color: #333;
-}
-
-.audio-control {
-  text-align: center;
-}
-
-.audio-btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
 }
 
 .bottom-actions {
   display: flex;
   justify-content: space-between;
-  gap: 15rpx;
-  padding: 20rpx 0;
+  align-items: center;
 }
 
 .action-btn {
   flex: 1;
-  font-size: 24rpx;
-  height: 70rpx;
-  border-radius: 35rpx;
+  margin: 0 10rpx;
+  background: white;
+  color: #4A90E2;
+  border: 2rpx solid #4A90E2;
+  border-radius: 25rpx;
+  padding: 15rpx 0;
+  font-size: 26rpx;
 }
 
-.action-btn.primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
-}
-
-.code-input {
-  width: 100%;
-  padding: 20rpx;
-  border: 1rpx solid #d9d9d9;
-  border-radius: 8rpx;
-  font-size: 28rpx;
-  margin: 20rpx 0;
-}
-
-.level-list {
-  max-height: 600rpx;
-  margin: 20rpx 0;
-}
-
-.level-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 25rpx 20rpx;
-  border-bottom: 1rpx solid #f0f0f0;
-  transition: background-color 0.3s ease;
-}
-
-.level-item:last-child {
-  border-bottom: none;
-}
-
-.level-item.selected {
-  background-color: #e6f7ff;
-  border-radius: 8rpx;
-}
-
-.level-name {
-  font-size: 28rpx;
-  color: #333;
-  font-weight: bold;
-}
-
-.level-progress {
-  font-size: 24rpx;
-  color: #666;
-}
-
-/* 动画效果 */
-.option-item:active {
-  transform: scale(0.98);
+.action-btn:first-child,
+.action-btn:last-child {
+  margin: 0;
 }
 
 .action-btn:active {
-  transform: scale(0.95);
+  background: #f0f8ff;
+}
+
+/* 题库选择弹窗 */
+.question-picker-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+}
+
+.question-picker-content {
+  width: 100%;
+  max-height: 70vh;
+  background: white;
+  border-radius: 30rpx 30rpx 0 0;
+  animation: slideUp 0.3s ease-out;
+}
+
+.picker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.picker-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.picker-close {
+  font-size: 40rpx;
+  color: #ccc;
+  width: 60rpx;
+  height: 60rpx;
+  text-align: center;
+  line-height: 60rpx;
+}
+
+.question-grid {
+  padding: 30rpx;
+  max-height: 500rpx;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 20rpx;
+}
+
+.question-number {
+  width: 60rpx;
+  height: 60rpx;
+  background: #f5f5f5;
+  border-radius: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: #666;
+  transition: all 0.2s ease;
+}
+
+.question-number.current {
+  background: #4A90E2;
+  color: white;
+}
+
+.question-number:active {
+  transform: scale(0.9);
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }

@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "t-loading": "miniprogram_npm/tdesign-miniprogram/loading/index"
+  },
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
+}

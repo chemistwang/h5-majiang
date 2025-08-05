@@ -1,6 +1,8 @@
 {
   "pages": [
-    "pages/index/index",
+    "pages/challenges/index",
+    "pages/activation/index", 
+    "pages/tools/index",
     "pages/question/index",
     "pages/mistakes/index",
     "pages/calendar/index",
@@ -10,9 +12,29 @@
   ],
   "window": {
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#fff",
-    "navigationBarTitleText": "麻将练习",
-    "navigationBarTextStyle": "black"
+    "navigationBarBackgroundColor": "#4A90E2",
+    "navigationBarTitleText": "麻将拆塔闯关",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#999",
+    "selectedColor": "#4A90E2",
+    "backgroundColor": "#fff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/challenges/index",
+        "text": "拆塔闯关"
+      },
+      {
+        "pagePath": "pages/activation/index", 
+        "text": "激活码"
+      },
+      {
+        "pagePath": "pages/tools/index",
+        "text": "更多工具"
+      }
+    ]
   },
   "style": "v2",
   "componentFramework": "glass-easel",

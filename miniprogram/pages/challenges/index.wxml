@@ -1,0 +1,38 @@
+<view class="challenges-container">
+  <!-- 顶部标题图片 -->
+  <view class="header-section">
+    <image class="header-image" src="/images/mahjong-title.png" mode="aspectFit" />
+  </view>
+  
+  <!-- 题目总数显示 -->
+  <view class="count-section">
+    <text class="count-text">共有 {{totalCount}} 道题目</text>
+  </view>
+  
+  <!-- 题目列表 -->
+  <view class="questions-grid">
+    <view 
+      class="question-card" 
+      wx:for="{{questions}}" 
+      wx:key="id"
+      bindtap="onQuestionTap"
+      data-id="{{item.id}}"
+    >
+      <view class="card-left">
+        <image class="question-image" src="{{item.image}}" mode="aspectFill" />
+      </view>
+      <view class="card-right">
+        <text class="question-title">{{item.title}}</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 加载更多 -->
+  <view class="loading-section" wx:if="{{loading}}">
+    <t-loading theme="dots" size="40rpx" text="加载中..." />
+  </view>
+  
+  <view class="no-more" wx:if="{{!hasMore && questions.length > 0}}">
+    <text>没有更多题目了</text>
+  </view>
+</view>

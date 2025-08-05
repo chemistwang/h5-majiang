@@ -1,0 +1,81 @@
+.challenges-container {
+  padding: 20rpx;
+  background-color: #f5f7fa;
+  min-height: 100vh;
+}
+
+.header-section {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.header-image {
+  width: 600rpx;
+  height: 150rpx;
+}
+
+.count-section {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.count-text {
+  font-size: 32rpx;
+  color: #4A90E2;
+  font-weight: bold;
+}
+
+.questions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+}
+
+.question-card {
+  background: white;
+  border-radius: 15rpx;
+  box-shadow: 0 4rpx 12rpx rgba(74, 144, 226, 0.1);
+  padding: 20rpx;
+  display: flex;
+  align-items: center;
+  transition: transform 0.2s ease;
+}
+
+.question-card:active {
+  transform: scale(0.98);
+}
+
+.card-left {
+  margin-right: 20rpx;
+}
+
+.question-image {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 8rpx;
+  background-color: #e8f2ff;
+}
+
+.card-right {
+  flex: 1;
+}
+
+.question-title {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.loading-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40rpx 0;
+}
+
+.no-more {
+  text-align: center;
+  padding: 40rpx 0;
+  color: #999;
+  font-size: 28rpx;
+}
