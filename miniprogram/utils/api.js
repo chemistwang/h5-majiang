@@ -105,9 +105,7 @@ class API {
     });
   }
   
-  static getLevels(categoryId) {
-    return this.request({ url: `/levels/category/${categoryId}` });
-  }
+
   
   static getLevelDetail(levelId) {
     return this.request({ url: `/levels/${levelId}` });
@@ -121,46 +119,7 @@ class API {
   static getQuestionDetail(questionId) {
     return this.request({ url: `/questions/${questionId}` });
   }
-  
-  static submitAnswer(data) {
-    return this.request({
-      url: '/answer/submit',
-      method: 'POST',
-      data
-    });
-  }
-  
-  static getProgress(levelId) {
-    return this.request({ url: `/answer/progress/${levelId}` });
-  }
-  
-  // 错题相关API
-  static getMistakes(categoryId) {
-    return this.request({ url: `/mistakes/category/${categoryId}` });
-  }
-  
-  static markMastered(questionId) {
-    return this.request({
-      url: '/mistakes/master',
-      method: 'POST',
-      data: { question_id: questionId }
-    });
-  }
-  
-  // 视频和电子书API
-  static getVideos() {
-    return this.request({ 
-      url: '/videos',
-      needAuth: false 
-    });
-  }
-  
-  static getEbooks(type) {
-    return this.request({ 
-      url: `/ebooks/${type}`,
-      needAuth: false 
-    });
-  }
+
 }
 
 module.exports = API;
