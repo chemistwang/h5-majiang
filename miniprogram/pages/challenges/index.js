@@ -57,7 +57,7 @@ Page({
       this.setData({
         questions: [...this.data.questions, ...formattedQuestions],
         currentPage: this.data.currentPage + 1,
-        totalCount: response.total || 0,
+        totalCount: response.pagination.total || 0,
         hasMore:
           (response.questions || []).length === 10 &&
           this.data.questions.length + formattedQuestions.length <
