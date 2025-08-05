@@ -4,11 +4,7 @@
     "pages/activation/index", 
     "pages/tools/index",
     "pages/question/index",
-    "pages/mistakes/index",
-    "pages/calendar/index",
-    "pages/compass/index",
-    "pages/videos/index",
-    "pages/ebook/index"
+    "pages/mistakes/index"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -52,8 +48,5 @@
     "t-message": "miniprogram_npm/tdesign-miniprogram/message/message"
   },
   "permission": {
-    "scope.userLocation": {
-      "desc": "你的位置信息将用于财神方位功能"
-    }
   }
 }
