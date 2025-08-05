@@ -142,7 +142,7 @@ router.post("/", adminAuth, async (ctx) => {
         category_id, level_id, question_image_url, 
         option_a_image, option_b_image, option_c_image, option_d_image,
         correct_answer, explanation, audio_url
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) 
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) 
       RETURNING *`,
       [
         category_id,
