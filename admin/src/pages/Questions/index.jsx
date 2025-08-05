@@ -33,7 +33,6 @@ const Questions = () => {
   const [loading, setLoading] = useState(false);
   const [questions, setQuestions] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [levels, setLevels] = useState([]);
   const [total, setTotal] = useState(0);
   const [current, setCurrent] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -43,6 +42,13 @@ const Questions = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState(null);
   const [form] = Form.useForm();
+  const [previewImages, setPreviewImages] = useState({
+    question_image_url: "",
+    option_a_image: "",
+    option_b_image: "",
+    option_c_image: "",
+    option_d_image: "",
+  });
 
   useEffect(() => {
     fetchQuestions();
@@ -79,35 +85,20 @@ const Questions = () => {
     }
   };
 
-  const fetchLevels = async (categoryId) => {
-    if (!categoryId) {
-      setLevels([]);
-      return;
-    }
-
-    try {
-      const response = await axios.get(
-        `/api/admin/levels/category/${categoryId}`
-      );
-      setLevels(response.data.data);
-    } catch (error) {
-      console.error("获取关卡失败:", error);
-    }
-  };
-
   const handleCategoryChange = (value) => {
     setSelectedCategory(value);
-    setSelectedLevel("");
-    if (value) {
-      fetchLevels(value);
-    } else {
-      setLevels([]);
-    }
   };
 
   const handleAdd = () => {
     setEditingQuestion(null);
     form.resetFields();
+    setPreviewImages({
+      question_image_url: "",
+      option_a_image: "",
+      option_b_image: "",
+      option_c_image: "",
+      option_d_image: "",
+    });
     setModalVisible(true);
   };
 
@@ -118,7 +109,25 @@ const Questions = () => {
       category_id: record.category_id?.toString(),
       level_id: record.level_id,
     });
-    fetchLevels(record.category_id);
+
+    // 设置预览图片（使用完整URL路径）
+    setPreviewImages({
+      question_image_url: record.question_image_url
+        ? `/uploads/${record.question_image_url}`
+        : "",
+      option_a_image: record.option_a_image
+        ? `/uploads/${record.option_a_image}`
+        : "",
+      option_b_image: record.option_b_image
+        ? `/uploads/${record.option_b_image}`
+        : "",
+      option_c_image: record.option_c_image
+        ? `/uploads/${record.option_c_image}`
+        : "",
+      option_d_image: record.option_d_image
+        ? `/uploads/${record.option_d_image}`
+        : "",
+    });
     setModalVisible(true);
   };
 
@@ -176,6 +185,11 @@ const Questions = () => {
           form.setFieldsValue({
             [fieldName]: response.data.filename,
           });
+          // 更新预览图片
+          setPreviewImages((prev) => ({
+            ...prev,
+            [fieldName]: response.data.url,
+          }));
           message.success(`${info.file.name} 上传成功`);
         } else {
           message.error(response.message || "上传失败");
@@ -193,7 +207,7 @@ const Questions = () => {
       dataIndex: "level_id",
       width: 100,
       align: "center",
-      render: (text) => <Tag color="green">{text}</Tag>,
+      render: (text) => <div>{text}</div>,
     },
     {
       title: "分类",
@@ -289,20 +303,6 @@ const Questions = () => {
                   </Select.Option>
                 ))}
               </Select>
-              <Select
-                placeholder="选择关卡"
-                style={{ width: 120 }}
-                value={selectedLevel}
-                onChange={setSelectedLevel}
-                allowClear
-                disabled={!selectedCategory}
-              >
-                {levels.map((level) => (
-                  <Select.Option key={level.id} value={level.id}>
-                    {level.name}
-                  </Select.Option>
-                ))}
-              </Select>
             </Space>
           </div>
         </div>
@@ -378,6 +378,16 @@ const Questions = () => {
             <Upload {...createUploadProps("question_image_url")}>
               <Button icon={<UploadOutlined />}>上传题目图片</Button>
             </Upload>
+            {previewImages.question_image_url && (
+              <div style={{ marginTop: 8 }}>
+                <Image
+                  width={200}
+                  src={previewImages.question_image_url}
+                  placeholder="加载中..."
+                  fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCYh2zi+oLMpMzyhRcASGUqqCZ16yno6CkYGRAQMDKMwhqj/fAIcloxgHQqxAjIHBEugw5sUIsSQpBobtQPdLciLEVJYzMPBHMDBsayhILEqEO4DxG0txmrERhM29nYGBddr//5/DGRjYNRkY/l7////39v///y4Dmn+LgeHANwDrkl1AuO+pmgAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAwqADAAQAAAABAAAAwwAAAAD9b/HnAAAHlklEQVR4Ae3dP3Ik1RnG4W+FgYxN4BMghRtyFoMDhrPBiZMVZzAcwHABaxDiBhYGlrttHoNwaNDaNrXNNrxWWP/y6w=="
+                />
+              </div>
+            )}
           </Form.Item>
 
           <div
@@ -391,6 +401,16 @@ const Questions = () => {
               <Upload {...createUploadProps("option_a_image")}>
                 <Button icon={<UploadOutlined />}>选项A</Button>
               </Upload>
+              {previewImages.option_a_image && (
+                <div style={{ marginTop: 8 }}>
+                  <Image
+                    width={120}
+                    src={previewImages.option_a_image}
+                    placeholder="加载中..."
+                    fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCYh2zi+oLMpMzyhRcASGUqqCZ16yno6CkYGRAQMDKMwhqj/fAIcloxgHQqxAjIHBEugw5sUIsSQpBobtQPdLciLEVJYzMPBHMDBsayhILEqEO4DxG0txmrERhM29nYGBddr//5/DGRjYNRkY/l7////39v///y4Dmn+LgeHANwDrkl1AuO+pmgAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAwqADAAQAAAABAAAAwwAAAAD9b/HnAAAHlklEQVR4Ae3dP3Ik1RnG4W+FgYxN4BMghRtyFoMDhrPBiZMVZzAcwHABaxDiBhYGlrttHoNwaNDaNrXNNrxWWF/y6w=="
+                  />
+                </div>
+              )}
             </Form.Item>
 
             <Form.Item
@@ -401,6 +421,16 @@ const Questions = () => {
               <Upload {...createUploadProps("option_b_image")}>
                 <Button icon={<UploadOutlined />}>选项B</Button>
               </Upload>
+              {previewImages.option_b_image && (
+                <div style={{ marginTop: 8 }}>
+                  <Image
+                    width={120}
+                    src={previewImages.option_b_image}
+                    placeholder="加载中..."
+                    fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCYh2zi+oLMpMzyhRcASGUqqCZ16yno6CkYGRAQMDKMwhqj/fAIcloxgHQqxAjIHBEugw5sUIsSQpBobtQPdLciLEVJYzMPBHMDBsayhILEqEO4DxG0txmrERhM29nYGBddr//5/DGRjYNRkY/l7////39v///y4Dmn+LgeHANwDrkl1AuO+pmgAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAwqADAAQAAAABAAAAwwAAAAD9b/HnAAAHlklEQVR4Ae3dP3Ik1RnG4W+FgYxN4BMghRtyFoMDhrPBiZMVZzAcwHABaxDiBhYGlrttHoNwaNDaNrXNNrxWWF/y6w=="
+                  />
+                </div>
+              )}
             </Form.Item>
 
             <Form.Item
@@ -411,6 +441,16 @@ const Questions = () => {
               <Upload {...createUploadProps("option_c_image")}>
                 <Button icon={<UploadOutlined />}>选项C</Button>
               </Upload>
+              {previewImages.option_c_image && (
+                <div style={{ marginTop: 8 }}>
+                  <Image
+                    width={120}
+                    src={previewImages.option_c_image}
+                    placeholder="加载中..."
+                    fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCYh2zi+oLMpMzyhRcASGUqqCZ16yno6CkYGRAQMDKMwhqj/fAIcloxgHQqxAjIHBEugw5sUIsSQpBobtQPdLciLEVJYzMPBHMDBsayhILEqEO4DxG0txmrERhM29nYGBddr//5/DGRjYNRkY/l7////39v///y4Dmn+LgeHANwDrkl1AuO+pmgAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAwqADAAQAAAABAAAAwwAAAAD9b/HnAAAHlklEQVR4Ae3dP3Ik1RnG4W+FgYxN4BMghRtyFoMDhrPBiZMVZzAcwHABaxDiBhYGlrttHoNwaNDaNrXNNrxWWF/y6w=="
+                  />
+                </div>
+              )}
             </Form.Item>
 
             <Form.Item
@@ -421,6 +461,16 @@ const Questions = () => {
               <Upload {...createUploadProps("option_d_image")}>
                 <Button icon={<UploadOutlined />}>选项D</Button>
               </Upload>
+              {previewImages.option_d_image && (
+                <div style={{ marginTop: 8 }}>
+                  <Image
+                    width={120}
+                    src={previewImages.option_d_image}
+                    placeholder="加载中..."
+                    fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCYh2zi+oLMpMzyhRcASGUqqCZ16yno6CkYGRAQMDKMwhqj/fAIcloxgHQqxAjIHBEugw5sUIsSQpBobtQPdLciLEVJYzMPBHMDBsayhILEqEO4DxG0txmrERhM29nYGBddr//5/DGRjYNRkY/l7////39v///y4Dmn+LgeHANwDrkl1AuO+pmgAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAwqADAAQAAAABAAAAwwAAAAD9b/HnAAAHlklEQVR4Ae3dP3Ik1RnG4W+FgYxN4BMghRtyFoMDhrPBiZMVZzAcwHABaxDiBhYGlrttHoNwaNDaNrXNNrxWWF/y6w=="
+                  />
+                </div>
+              )}
             </Form.Item>
           </div>
 
