@@ -5,7 +5,6 @@ DROP TABLE IF EXISTS answer_records CASCADE;
 DROP TABLE IF EXISTS user_progress CASCADE;
 DROP TABLE IF EXISTS wrong_questions CASCADE;
 DROP TABLE IF EXISTS questions CASCADE;
-DROP TABLE IF EXISTS levels CASCADE;
 DROP TABLE IF EXISTS categories CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS videos CASCADE;
@@ -32,23 +31,11 @@ CREATE TABLE users (
 -- 题目分类表
 CREATE TABLE categories (
   id SERIAL PRIMARY KEY,
-  name VARCHAR(50) NOT NULL, -- 拆塔练习/红中模式/卡五星/四川麻将/捉鸡模式
+  name VARCHAR(50) NOT NULL, -- 拆塔练习/红中模式
   code VARCHAR(20) UNIQUE NOT NULL,
   description TEXT,
   is_active BOOLEAN DEFAULT true,
   sort_order INTEGER DEFAULT 0,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
--- 关卡表
-CREATE TABLE levels (
-  id SERIAL PRIMARY KEY,
-  category_id INTEGER REFERENCES categories(id) ON DELETE CASCADE,
-  level_number INTEGER NOT NULL,
-  name VARCHAR(100),
-  total_questions INTEGER DEFAULT 10,
-  is_unlocked BOOLEAN DEFAULT false,
-  unlock_condition TEXT, -- 解锁条件描述
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -108,31 +95,6 @@ CREATE TABLE wrong_questions (
   UNIQUE(user_id, question_id)
 );
 
--- 视频资源表
-CREATE TABLE videos (
-  id SERIAL PRIMARY KEY,
-  title VARCHAR(200) NOT NULL,
-  description TEXT,
-  video_url TEXT NOT NULL,
-  thumbnail_url TEXT,
-  duration INTEGER, -- 视频时长(秒)
-  sort_order INTEGER DEFAULT 0,
-  is_active BOOLEAN DEFAULT true,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
--- 电子书表
-CREATE TABLE ebooks (
-  id SERIAL PRIMARY KEY,
-  title VARCHAR(200) NOT NULL,
-  type VARCHAR(20), -- basic_formula/formula_detail
-  content TEXT, -- 富文本内容
-  cover_image TEXT,
-  page_count INTEGER,
-  sort_order INTEGER DEFAULT 0,
-  is_active BOOLEAN DEFAULT true,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
 
 -- 管理员表
 CREATE TABLE admins (
@@ -162,6 +124,7 @@ BEGIN
 END;
 $$ language 'plpgsql';
 
+DROP TRIGGER IF EXISTS update_user_progress_updated_at ON user_progress;
 CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_user_progress_updated_at BEFORE UPDATE ON user_progress FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 

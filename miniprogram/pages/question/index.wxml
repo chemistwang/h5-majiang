@@ -1,8 +1,15 @@
 <view class="question-container">
-  <!-- 第1部分：标题 -->
-  <view class="title-section">
-    <text class="question-title">{{questionData.title}}</text>
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <view class="loading-text">正在加载题目...</view>
   </view>
+  
+  <!-- 题目内容 -->
+  <view wx:else>
+    <!-- 第1部分：标题 -->
+    <view class="title-section">
+      <text class="question-title">{{questionData.title}}</text>
+    </view>
   
   <!-- 第2部分：题干图片 -->
   <view class="question-image-section">
@@ -62,6 +69,7 @@
       <button class="action-btn" bind:tap="onSelectQuestionBank">选择题库</button>
       <button class="action-btn" bind:tap="onNextQuestion">下一题</button>
     </view>
+  </view>
   </view>
 </view>
 
