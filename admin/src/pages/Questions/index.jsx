@@ -214,17 +214,6 @@ const Questions = () => {
       ),
     },
     {
-      title: "难度",
-      dataIndex: "difficulty",
-      width: 80,
-      align: "center",
-      render: (difficulty) => {
-        const colors = { 1: "green", 2: "orange", 3: "red" };
-        const texts = { 1: "简单", 2: "中等", 3: "困难" };
-        return <Tag color={colors[difficulty]}>{texts[difficulty]}</Tag>;
-      },
-    },
-    {
       title: "排序",
       dataIndex: "sort_order",
       width: 80,
@@ -372,21 +361,6 @@ const Questions = () => {
               ))}
             </Select>
           </Form.Item>
-
-          {/* <Form.Item
-            label="关卡"
-            name="level_id"
-            rules={[{ required: true, message: "请选择关卡" }]}
-          >
-            <Select placeholder="选择关卡">
-              {levels.map((level) => (
-                <Select.Option key={level.id} value={level.id}>
-                  {level.name}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item> */}
-
           <Form.Item
             label="题目图片"
             name="question_image_url"
@@ -463,23 +437,6 @@ const Questions = () => {
               <Button icon={<UploadOutlined />}>上传音频文件</Button>
             </Upload>
           </Form.Item>
-
-          <div
-            style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}
-          >
-            <Form.Item label="难度" name="difficulty" initialValue={1}>
-              <Select>
-                <Select.Option value={1}>简单</Select.Option>
-                <Select.Option value={2}>中等</Select.Option>
-                <Select.Option value={3}>困难</Select.Option>
-              </Select>
-            </Form.Item>
-
-            <Form.Item label="排序" name="sort_order" initialValue={0}>
-              <Input type="number" placeholder="排序序号" />
-            </Form.Item>
-          </div>
-
           <Form.Item>
             <Space>
               <Button type="primary" htmlType="submit">
