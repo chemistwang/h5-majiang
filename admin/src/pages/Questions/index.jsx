@@ -346,7 +346,6 @@ const Questions = () => {
               placeholder="选择分类"
               onChange={(value) => {
                 form.setFieldsValue({ level_id: undefined });
-                fetchLevels(value);
               }}
             >
               {categories.map((cat) => (
