@@ -3,7 +3,12 @@ const pool = require('../../config/database');
 
 const auth = async (ctx, next) => {
   try {
-    const token = ctx.headers.authorization?.replace('Bearer ', '');
+    // 优先从cookie中获取token，其次从Authorization header
+    let token = ctx.cookies.get('token');
+    
+    if (!token) {
+      token = ctx.headers.authorization?.replace('Bearer ', '');
+    }
     
     if (!token) {
       ctx.status = 401;
@@ -58,7 +63,12 @@ const auth = async (ctx, next) => {
 
 const adminAuth = async (ctx, next) => {
   try {
-    const token = ctx.headers.authorization?.replace('Bearer ', '');
+    // 优先从cookie中获取admin_token，其次从Authorization header
+    let token = ctx.cookies.get('admin_token');
+    
+    if (!token) {
+      token = ctx.headers.authorization?.replace('Bearer ', '');
+    }
     
     if (!token) {
       ctx.status = 401;

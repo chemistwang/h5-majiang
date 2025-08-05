@@ -63,11 +63,20 @@ router.post('/login', async (ctx) => {
       { expiresIn: '8h' }
     );
 
+    // 设置HTTP-only cookie
+    const maxAge = 8 * 60 * 60 * 1000; // 8小时，以毫秒为单位
+    ctx.cookies.set('admin_token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production', // 生产环境使用HTTPS
+      sameSite: 'strict',
+      maxAge: maxAge,
+      domain: process.env.COOKIE_DOMAIN || undefined
+    });
+
     ctx.body = {
       code: 200,
       message: '登录成功',
       data: {
-        token,
         admin: {
           id: admin.id,
           username: admin.username,
@@ -82,6 +91,60 @@ router.post('/login', async (ctx) => {
     ctx.body = {
       code: 500,
       message: '登录失败',
+      data: null
+    };
+  }
+});
+
+// 管理员登出
+router.post('/logout', async (ctx) => {
+  try {
+    // 清除HTTP-only cookie
+    ctx.cookies.set('admin_token', '', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 0,
+      domain: process.env.COOKIE_DOMAIN || undefined
+    });
+
+    ctx.body = {
+      code: 200,
+      message: '登出成功',
+      data: null
+    };
+
+  } catch (error) {
+    console.error('管理员登出错误:', error);
+    ctx.status = 500;
+    ctx.body = {
+      code: 500,
+      message: '登出失败',
+      data: null
+    };
+  }
+});
+
+// 检查管理员认证状态
+router.get('/me', adminAuth, async (ctx) => {
+  try {
+    ctx.body = {
+      code: 200,
+      message: '获取管理员信息成功',
+      data: {
+        admin: {
+          id: ctx.admin.id,
+          username: ctx.admin.username,
+          role: ctx.admin.role
+        }
+      }
+    };
+  } catch (error) {
+    console.error('获取管理员信息错误:', error);
+    ctx.status = 500;
+    ctx.body = {
+      code: 500,
+      message: '获取管理员信息失败',
       data: null
     };
   }

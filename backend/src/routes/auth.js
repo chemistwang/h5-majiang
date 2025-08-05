@@ -4,6 +4,7 @@ const axios = require('axios');
 const pool = require('../../config/database');
 
 const router = new Router();
+const { auth } = require('../middleware/auth');
 
 // 微信登录
 router.post('/wechat-login', async (ctx) => {
@@ -72,11 +73,20 @@ router.post('/wechat-login', async (ctx) => {
       { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     );
 
+    // 设置HTTP-only cookie
+    const maxAge = 7 * 24 * 60 * 60 * 1000; // 7天，以毫秒为单位
+    ctx.cookies.set('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production', // 生产环境使用HTTPS
+      sameSite: 'strict',
+      maxAge: maxAge,
+      domain: process.env.COOKIE_DOMAIN || undefined
+    });
+
     ctx.body = {
       code: 200,
       message: '登录成功',
       data: {
-        token,
         user: {
           id: user.id,
           user_id: user.user_id,
@@ -93,6 +103,62 @@ router.post('/wechat-login', async (ctx) => {
     ctx.body = {
       code: 500,
       message: '登录服务异常',
+      data: null
+    };
+  }
+});
+
+// 用户登出
+router.post('/logout', async (ctx) => {
+  try {
+    // 清除HTTP-only cookie
+    ctx.cookies.set('token', '', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 0,
+      domain: process.env.COOKIE_DOMAIN || undefined
+    });
+
+    ctx.body = {
+      code: 200,
+      message: '登出成功',
+      data: null
+    };
+
+  } catch (error) {
+    console.error('用户登出错误:', error);
+    ctx.status = 500;
+    ctx.body = {
+      code: 500,
+      message: '登出失败',
+      data: null
+    };
+  }
+});
+
+// 检查认证状态
+router.get('/me', auth, async (ctx) => {
+  try {
+    ctx.body = {
+      code: 200,
+      message: '获取用户信息成功',
+      data: {
+        user: {
+          id: ctx.user.id,
+          user_id: ctx.user.user_id,
+          nickname: ctx.user.nickname,
+          avatar_url: ctx.user.avatar_url,
+          sound_enabled: ctx.user.sound_enabled
+        }
+      }
+    };
+  } catch (error) {
+    console.error('获取用户信息错误:', error);
+    ctx.status = 500;
+    ctx.body = {
+      code: 500,
+      message: '获取用户信息失败',
       data: null
     };
   }
