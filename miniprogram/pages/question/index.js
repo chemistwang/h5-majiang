@@ -1,5 +1,13 @@
 const API = require('../../utils/api');
 
+// 麻将图标列表
+const majongIcons = [
+  '一万', '二万', '三万', '四万', '五万', '六万', '七万', '八万', '九万',
+  '一条', '二条', '三条', '四条', '五条', '六条', '七条', '八条', '九条',
+  '一饼', '二饼', '三饼', '四饼', '五饼', '六饼', '七饼', '八饼', '九饼',
+  '北', '白板', '南', '中', '发', '东', '西'
+];
+
 Page({
   data: {
     questionId: null,
@@ -60,10 +68,10 @@ Page({
       if (questionData) {
         const baseUrl = app.globalData.baseUrl.replace('/api', '');
         
-        // 转换数据格式为页面所需格式，选项图片使用本地assets资源
+        // 转换数据格式为页面所需格式，题目图片和选项图片都使用本地assets资源
         const formattedQuestionData = {
           title: `第${questionIndex}题`,
-          image: questionData.question_image_url ? `${baseUrl}/api/uploads/${questionData.question_image_url}` : `/images/question-${questionIndex}.png`,
+          image: this.getRandomMajongIcon(), // 使用随机麻将图片作为题目图片
           prompt: '这手牌，应该打哪一张？',
           options: [
             { id: 'A', text: 'A', image: this.getMajongIconPath(questionData.option_a_image) },
@@ -102,6 +110,12 @@ Page({
   getMajongIconPath(iconName) {
     if (!iconName) return '/images/default-majong.png';
     return `/assets/majongIcon/${iconName}.jpg`;
+  },
+
+  // 随机获取麻将图标路径
+  getRandomMajongIcon() {
+    const randomIndex = Math.floor(Math.random() * majongIcons.length);
+    return `/assets/majongIcon/${majongIcons[randomIndex]}.jpg`;
   },
 
   getQuestionByIndex(index) {

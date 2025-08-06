@@ -1,5 +1,13 @@
 const API = require("../../utils/api");
 
+// 麻将图标列表
+const majongIcons = [
+  '一万', '二万', '三万', '四万', '五万', '六万', '七万', '八万', '九万',
+  '一条', '二条', '三条', '四条', '五条', '六条', '七条', '八条', '九条',
+  '一饼', '二饼', '三饼', '四饼', '五饼', '六饼', '七饼', '八饼', '九饼',
+  '北', '白板', '南', '中', '发', '东', '西'
+];
+
 Page({
   data: {
     questions: [],
@@ -13,6 +21,12 @@ Page({
 
   onLoad() {
     this.loadQuestions();
+  },
+
+  // 随机获取麻将图标路径
+  getRandomMajongIcon() {
+    const randomIndex = Math.floor(Math.random() * majongIcons.length);
+    return `/assets/majongIcon/${majongIcons[randomIndex]}.jpg`;
   },
 
   onShow() {
@@ -44,9 +58,7 @@ Page({
           return {
             id: question.id,
             questionIndex: questionIndex, // 用于显示题目序号和导航
-            image: question.question_image_url
-              ? `${baseUrl}/api/uploads/${question.question_image_url}`
-              : "/images/question-placeholder.png",
+            image: this.getRandomMajongIcon(), // 使用随机麻将图片
             level_id: question.level_id,
             category_name: question.category_name,
             correct_answer: question.correct_answer,
