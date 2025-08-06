@@ -18,8 +18,7 @@
       bindtap="onQuestionTap"
       data-index="{{item.questionIndex}}"
     >
-      <view class="card-left">
-        <image class="question-image" src="{{item.image}}" mode="aspectFill" />
+      <view class="card-left question-image" style="background-image: url({{item.image}});">
       </view>
       <view class="card-right">
         <text class="level-id">第{{item.level_id}}题</text>

@@ -49,13 +49,18 @@
 
 .card-left {
   margin-right: 20rpx;
+  width: 70rpx;
+  height: 95rpx;
+  border-radius: 8rpx;
+  overflow: hidden;
+  background-color: #e8f2ff;
 }
 
 .question-image {
-  width: 80rpx;
-  height: 80rpx;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
   border-radius: 8rpx;
-  background-color: #e8f2ff;
 }
 
 .card-right {
