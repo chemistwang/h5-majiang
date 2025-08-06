@@ -8,7 +8,8 @@
       "Bash(ls:*)",
       "Bash(cp -r node_modules/tdesign-miniprogram/miniprogram_dist /Users/chemputer/part-time-job/h5-majiang/miniprogram/miniprogram_npm/tdesign-miniprogram)",
       "Bash(npm install:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(sed:*)"
     ],
     "deny": []
   }
