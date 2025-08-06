@@ -32,10 +32,18 @@ Page({
       currentQuestion: parseInt(questionId) || 1
     });
     
+    // 设置题目总数
+    const app = getApp();
+    if (app.globalData.allQuestions) {
+      this.setData({
+        totalQuestions: app.globalData.allQuestions.length
+      });
+    }
+    
     this.loadQuestion();
   },
 
-  async loadQuestion() {
+  loadQuestion() {
     const questionIndex = this.data.currentQuestion;
     
     wx.setNavigationBarTitle({
@@ -45,28 +53,23 @@ Page({
     this.setData({ loading: true });
     
     try {
-      // 如果还没有获取题目列表，或者需要获取新的题目页
-      if (!this.questionsList || this.questionsList.length === 0) {
-        await this.loadQuestionsList();
-      }
-      
-      // 从题目列表中获取当前题目
+      // 从全局数据中获取题目信息，不再调用接口
+      const app = getApp();
       const questionData = this.getQuestionByIndex(questionIndex);
       
       if (questionData) {
-        const app = getApp();
-        const baseUrl = app.globalData.baseUrl.replace('/api', ''); // 获取基础URL，去掉/api后缀
+        const baseUrl = app.globalData.baseUrl.replace('/api', '');
         
-        // 转换API数据格式为页面所需格式
+        // 转换数据格式为页面所需格式，选项图片使用本地assets资源
         const formattedQuestionData = {
           title: `第${questionIndex}题`,
           image: questionData.question_image_url ? `${baseUrl}/api/uploads/${questionData.question_image_url}` : `/images/question-${questionIndex}.png`,
           prompt: '这手牌，应该打哪一张？',
           options: [
-            { id: 'A', text: 'A', image: questionData.option_a_image ? `${baseUrl}/api/uploads/${questionData.option_a_image}` : `/images/option-${questionIndex}-a.png` },
-            { id: 'B', text: 'B', image: questionData.option_b_image ? `${baseUrl}/api/uploads/${questionData.option_b_image}` : `/images/option-${questionIndex}-b.png` },
-            { id: 'C', text: 'C', image: questionData.option_c_image ? `${baseUrl}/api/uploads/${questionData.option_c_image}` : `/images/option-${questionIndex}-c.png` },
-            { id: 'D', text: 'D', image: questionData.option_d_image ? `${baseUrl}/api/uploads/${questionData.option_d_image}` : `/images/option-${questionIndex}-d.png` }
+            { id: 'A', text: 'A', image: this.getMajongIconPath(questionData.option_a_image) },
+            { id: 'B', text: 'B', image: this.getMajongIconPath(questionData.option_b_image) },
+            { id: 'C', text: 'C', image: this.getMajongIconPath(questionData.option_c_image) },
+            { id: 'D', text: 'D', image: this.getMajongIconPath(questionData.option_d_image) }
           ]
         };
         
@@ -95,35 +98,26 @@ Page({
     }
   },
 
-  async loadQuestionsList() {
-    try {
-      const response = await API.getQuestions({
-        page: 1,
-        limit: 1000 // 获取所有题目
-      });
-
-      this.questionsList = response.questions || [];
-      this.setData({
-        totalQuestions: response.total || this.questionsList.length
-      });
-    } catch (error) {
-      console.error('获取题目列表失败:', error);
-      this.questionsList = [];
-      throw error;
-    }
+  // 获取麻将图标本地路径
+  getMajongIconPath(iconName) {
+    if (!iconName) return '/images/default-majong.png';
+    return `/assets/majongIcon/${iconName}.jpg`;
   },
 
   getQuestionByIndex(index) {
-    if (!this.questionsList || this.questionsList.length === 0) {
+    const app = getApp();
+    const allQuestions = app.globalData.allQuestions;
+    
+    if (!allQuestions || allQuestions.length === 0) {
       return null;
     }
     
     // 返回索引对应的题目（从1开始计数）
-    return this.questionsList[index - 1] || null;
+    return allQuestions[index - 1] || null;
   },
 
 
-  async onOptionTap(e) {
+  onOptionTap(e) {
     if (this.data.answered) return;
     
     const option = e.currentTarget.dataset.option;
@@ -133,35 +127,30 @@ Page({
     });
     
     // 提交答案并获取结果
-    await this.submitAnswer(option);
+    this.submitAnswer(option);
   },
 
-  async submitAnswer(userAnswer) {
+  submitAnswer(userAnswer) {
     try {
       const questionData = this.getQuestionByIndex(this.data.currentQuestion);
       if (!questionData) {
         throw new Error('题目数据不存在');
       }
 
-      const result = await API.submitAnswer({
-        question_id: questionData.id,
-        user_answer: userAnswer,
-        answer_time: Date.now() - this.answerStartTime || 0
-      });
-      
+      // 不再调用接口，直接使用本地数据
       const app = getApp();
       const baseUrl = app.globalData.baseUrl.replace('/api', '');
       
       this.setData({
-        correctAnswer: result.correct_answer || questionData.correct_answer,
-        answerExplanation: result.explanation || questionData.explanation || `这道题的正确答案是${questionData.correct_answer}。这是一道拆塔题目，需要根据手牌的情况选择最优的打出方式。`,
-        answerImage: result.answer_image ? `${baseUrl}/api/uploads/${result.answer_image}` : (questionData.audio_url ? `${baseUrl}/api/uploads/${questionData.audio_url}` : '')
+        correctAnswer: questionData.correct_answer,
+        answerExplanation: questionData.explanation || `这道题的正确答案是${questionData.correct_answer}。这是一道拆塔题目，需要根据手牌的情况选择最优的打出方式。`,
+        answerImage: questionData.audio_url ? `${baseUrl}/api/uploads/${questionData.audio_url}` : ''
       });
       
     } catch (error) {
-      console.error('提交答案失败:', error);
+      console.error('处理答案失败:', error);
       wx.showToast({
-        title: '提交答案失败',
+        title: '处理答案失败',
         icon: 'none',
         duration: 2000
       });

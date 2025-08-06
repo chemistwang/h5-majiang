@@ -37,7 +37,7 @@ Page({
       const app = getApp();
       const baseUrl = app.globalData.baseUrl.replace("/api", "");
 
-      // 转换API数据格式
+      // 转换API数据格式，保存完整题目信息
       const formattedQuestions = (response.questions || []).map(
         (question, index) => {
           const questionIndex = (this.data.currentPage - 1) * 10 + index + 1;
@@ -50,6 +50,20 @@ Page({
             level_id: question.level_id,
             category_name: question.category_name,
             correct_answer: question.correct_answer,
+            // 保存完整题目数据用于传递
+            fullQuestionData: {
+              id: question.id,
+              question_image_url: question.question_image_url,
+              option_a_image: question.option_a_image,
+              option_b_image: question.option_b_image,
+              option_c_image: question.option_c_image,
+              option_d_image: question.option_d_image,
+              correct_answer: question.correct_answer,
+              explanation: question.explanation,
+              audio_url: question.audio_url,
+              level_id: question.level_id,
+              category_name: question.category_name
+            }
           };
         }
       );
@@ -83,8 +97,15 @@ Page({
 
   onQuestionTap(e) {
     const questionIndex = e.currentTarget.dataset.index;
+    const questionData = this.data.questions[questionIndex];
+    
+    // 将题目数据存储到全局，供question页面使用
+    const app = getApp();
+    app.globalData.currentQuestionData = questionData.fullQuestionData;
+    app.globalData.allQuestions = this.data.questions.map(q => q.fullQuestionData);
+    
     wx.navigateTo({
-      url: `/pages/question/index?questionId=${questionIndex}`,
+      url: `/pages/question/index?questionId=${questionData.questionIndex}`,
     });
   },
 
