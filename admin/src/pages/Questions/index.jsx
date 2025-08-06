@@ -25,6 +25,85 @@ import {
 } from "@ant-design/icons";
 import axios from "axios";
 
+// 导入麻将图标资源
+import 一万 from '../../majongIcon/一万.jpg';
+import 二万 from '../../majongIcon/二万.jpg';
+import 三万 from '../../majongIcon/三万.jpg';
+import 四万 from '../../majongIcon/四万.jpg';
+import 五万 from '../../majongIcon/五万.jpg';
+import 六万 from '../../majongIcon/六万.jpg';
+import 七万 from '../../majongIcon/七万.jpg';
+import 八万 from '../../majongIcon/八万.jpg';
+import 九万 from '../../majongIcon/九万.jpg';
+import 一条 from '../../majongIcon/一条.jpg';
+import 二条 from '../../majongIcon/二条.jpg';
+import 三条 from '../../majongIcon/三条.jpg';
+import 四条 from '../../majongIcon/四条.jpg';
+import 五条 from '../../majongIcon/五条.jpg';
+import 六条 from '../../majongIcon/六条.jpg';
+import 七条 from '../../majongIcon/七条.jpg';
+import 八条 from '../../majongIcon/八条.jpg';
+import 九条 from '../../majongIcon/九条.jpg';
+import 一饼 from '../../majongIcon/一饼.jpg';
+import 二饼 from '../../majongIcon/二饼.jpg';
+import 三饼 from '../../majongIcon/三饼.jpg';
+import 四饼 from '../../majongIcon/四饼.jpg';
+import 五饼 from '../../majongIcon/五饼.jpg';
+import 六饼 from '../../majongIcon/六饼.jpg';
+import 七饼 from '../../majongIcon/七饼.jpg';
+import 八饼 from '../../majongIcon/八饼.jpg';
+import 九饼 from '../../majongIcon/九饼.jpg';
+import 北 from '../../majongIcon/北.jpg';
+import 白板 from '../../majongIcon/白板.jpg';
+import 南 from '../../majongIcon/南.jpg';
+import 中 from '../../majongIcon/中.jpg';
+import 发 from '../../majongIcon/发.jpg';
+import 东 from '../../majongIcon/东.jpg';
+import 西 from '../../majongIcon/西.jpg';
+
+const majongIcons = {
+  '一万': 一万,
+  '二万': 二万,
+  '三万': 三万,
+  '四万': 四万,
+  '五万': 五万,
+  '六万': 六万,
+  '七万': 七万,
+  '八万': 八万,
+  '九万': 九万,
+  '一条': 一条,
+  '二条': 二条,
+  '三条': 三条,
+  '四条': 四条,
+  '五条': 五条,
+  '六条': 六条,
+  '七条': 七条,
+  '八条': 八条,
+  '九条': 九条,
+  '一饼': 一饼,
+  '二饼': 二饼,
+  '三饼': 三饼,
+  '四饼': 四饼,
+  '五饼': 五饼,
+  '六饼': 六饼,
+  '七饼': 七饼,
+  '八饼': 八饼,
+  '九饼': 九饼,
+  '北': 北,
+  '白板': 白板,
+  '南': 南,
+  '中': 中,
+  '发': 发,
+  '东': 东,
+  '西': 西,
+};
+
+const majongIconOptions = Object.keys(majongIcons).map(name => ({
+  label: name,
+  value: name,
+  image: majongIcons[name]
+}));
+
 const { Title } = Typography;
 const { TextArea } = Input;
 const { Dragger } = Upload;
@@ -44,10 +123,6 @@ const Questions = () => {
   const [form] = Form.useForm();
   const [previewImages, setPreviewImages] = useState({
     question_image_url: "",
-    option_a_image: "",
-    option_b_image: "",
-    option_c_image: "",
-    option_d_image: "",
   });
 
   useEffect(() => {
@@ -94,10 +169,6 @@ const Questions = () => {
     form.resetFields();
     setPreviewImages({
       question_image_url: "",
-      option_a_image: "",
-      option_b_image: "",
-      option_c_image: "",
-      option_d_image: "",
     });
     setModalVisible(true);
   };
@@ -114,18 +185,6 @@ const Questions = () => {
     setPreviewImages({
       question_image_url: record.question_image_url
         ? `/api/uploads/${record.question_image_url}`
-        : "",
-      option_a_image: record.option_a_image
-        ? `/api/uploads/${record.option_a_image}`
-        : "",
-      option_b_image: record.option_b_image
-        ? `/api/uploads/${record.option_b_image}`
-        : "",
-      option_c_image: record.option_c_image
-        ? `/api/uploads/${record.option_c_image}`
-        : "",
-      option_d_image: record.option_d_image
-        ? `/api/uploads/${record.option_d_image}`
         : "",
     });
     setModalVisible(true);
@@ -393,83 +452,115 @@ const Questions = () => {
             style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}
           >
             <Form.Item
-              label="选项A图片"
+              label="选项A"
               name="option_a_image"
-              rules={[{ required: true, message: "请上传选项A图片" }]}
+              rules={[{ required: true, message: "请选择选项A" }]}
             >
-              <Upload {...createUploadProps("option_a_image")}>
-                <Button icon={<UploadOutlined />}>选项A</Button>
-              </Upload>
-              {previewImages.option_a_image && (
-                <div style={{ marginTop: 8 }}>
-                  <Image
-                    width={80}
-                    src={previewImages.option_a_image}
-                    placeholder="加载中..."
-                    fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCYh2zi+oLMpMzyhRcASGUqqCZ16yno6CkYGRAQMDKMwhqj/fAIcloxgHQqxAjIHBEugw5sUIsSQpBobtQPdLciLEVJYzMPBHMDBsayhILEqEO4DxG0txmrERhM29nYGBddr//5/DGRjYNRkY/l7////39v///y4Dmn+LgeHANwDrkl1AuO+pmgAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAwqADAAQAAAABAAAAwwAAAAD9b/HnAAAHlklEQVR4Ae3dP3Ik1RnG4W+FgYxN4BMghRtyFoMDhrPBiZMVZzAcwHABaxDiBhYGlrttHoNwaNDaNrXNNrxWWF/y6w=="
-                  />
-                </div>
-              )}
+              <Select
+                showSearch
+                placeholder="搜索并选择麻将牌"
+                optionFilterProp="children"
+                filterOption={(input, option) =>
+                  option?.children?.toLowerCase().indexOf(input.toLowerCase()) >= 0
+                }
+              >
+                {majongIconOptions.map(option => (
+                  <Select.Option key={option.value} value={option.value}>
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                      <img 
+                        src={option.image} 
+                        alt={option.label} 
+                        style={{ width: 24, height: 30, marginRight: 8 }} 
+                      />
+                      {option.label}
+                    </div>
+                  </Select.Option>
+                ))}
+              </Select>
             </Form.Item>
 
             <Form.Item
-              label="选项B图片"
+              label="选项B"
               name="option_b_image"
-              rules={[{ required: true, message: "请上传选项B图片" }]}
+              rules={[{ required: true, message: "请选择选项B" }]}
             >
-              <Upload {...createUploadProps("option_b_image")}>
-                <Button icon={<UploadOutlined />}>选项B</Button>
-              </Upload>
-              {previewImages.option_b_image && (
-                <div style={{ marginTop: 8 }}>
-                  <Image
-                    width={80}
-                    src={previewImages.option_b_image}
-                    placeholder="加载中..."
-                    fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCYh2zi+oLMpMzyhRcASGUqqCZ16yno6CkYGRAQMDKMwhqj/fAIcloxgHQqxAjIHBEugw5sUIsSQpBobtQPdLciLEVJYzMPBHMDBsayhILEqEO4DxG0txmrERhM29nYGBddr//5/DGRjYNRkY/l7////39v///y4Dmn+LgeHANwDrkl1AuO+pmgAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAwqADAAQAAAABAAAAwwAAAAD9b/HnAAAHlklEQVR4Ae3dP3Ik1RnG4W+FgYxN4BMghRtyFoMDhrPBiZMVZzAcwHABaxDiBhYGlrttHoNwaNDaNrXNNrxWWF/y6w=="
-                  />
-                </div>
-              )}
+              <Select
+                showSearch
+                placeholder="搜索并选择麻将牌"
+                optionFilterProp="children"
+                filterOption={(input, option) =>
+                  option?.children?.toLowerCase().indexOf(input.toLowerCase()) >= 0
+                }
+              >
+                {majongIconOptions.map(option => (
+                  <Select.Option key={option.value} value={option.value}>
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                      <img 
+                        src={option.image} 
+                        alt={option.label} 
+                        style={{ width: 24, height: 30, marginRight: 8 }} 
+                      />
+                      {option.label}
+                    </div>
+                  </Select.Option>
+                ))}
+              </Select>
             </Form.Item>
 
             <Form.Item
-              label="选项C图片"
+              label="选项C"
               name="option_c_image"
-              rules={[{ required: true, message: "请上传选项C图片" }]}
+              rules={[{ required: true, message: "请选择选项C" }]}
             >
-              <Upload {...createUploadProps("option_c_image")}>
-                <Button icon={<UploadOutlined />}>选项C</Button>
-              </Upload>
-              {previewImages.option_c_image && (
-                <div style={{ marginTop: 8 }}>
-                  <Image
-                    width={80}
-                    src={previewImages.option_c_image}
-                    placeholder="加载中..."
-                    fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCYh2zi+oLMpMzyhRcASGUqqCZ16yno6CkYGRAQMDKMwhqj/fAIcloxgHQqxAjIHBEugw5sUIsSQpBobtQPdLciLEVJYzMPBHMDBsayhILEqEO4DxG0txmrERhM29nYGBddr//5/DGRjYNRkY/l7////39v///y4Dmn+LgeHANwDrkl1AuO+pmgAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAwqADAAQAAAABAAAAwwAAAAD9b/HnAAAHlklEQVR4Ae3dP3Ik1RnG4W+FgYxN4BMghRtyFoMDhrPBiZMVZzAcwHABaxDiBhYGlrttHoNwaNDaNrXNNrxWWF/y6w=="
-                  />
-                </div>
-              )}
+              <Select
+                showSearch
+                placeholder="搜索并选择麻将牌"
+                optionFilterProp="children"
+                filterOption={(input, option) =>
+                  option?.children?.toLowerCase().indexOf(input.toLowerCase()) >= 0
+                }
+              >
+                {majongIconOptions.map(option => (
+                  <Select.Option key={option.value} value={option.value}>
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                      <img 
+                        src={option.image} 
+                        alt={option.label} 
+                        style={{ width: 24, height: 30, marginRight: 8 }} 
+                      />
+                      {option.label}
+                    </div>
+                  </Select.Option>
+                ))}
+              </Select>
             </Form.Item>
 
             <Form.Item
-              label="选项D图片"
+              label="选项D"
               name="option_d_image"
-              rules={[{ required: true, message: "请上传选项D图片" }]}
+              rules={[{ required: true, message: "请选择选项D" }]}
             >
-              <Upload {...createUploadProps("option_d_image")}>
-                <Button icon={<UploadOutlined />}>选项D</Button>
-              </Upload>
-              {previewImages.option_d_image && (
-                <div style={{ marginTop: 8 }}>
-                  <Image
-                    width={80}
-                    src={previewImages.option_d_image}
-                    placeholder="加载中..."
-                    fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCYh2zi+oLMpMzyhRcASGUqqCZ16yno6CkYGRAQMDKMwhqj/fAIcloxgHQqxAjIHBEugw5sUIsSQpBobtQPdLciLEVJYzMPBHMDBsayhILEqEO4DxG0txmrERhM29nYGBddr//5/DGRjYNRkY/l7////39v///y4Dmn+LgeHANwDrkl1AuO+pmgAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAwqADAAQAAAABAAAAwwAAAAD9b/HnAAAHlklEQVR4Ae3dP3Ik1RnG4W+FgYxN4BMghRtyFoMDhrPBiZMVZzAcwHABaxDiBhYGlrttHoNwaNDaNrXNNrxWWF/y6w=="
-                  />
-                </div>
-              )}
+              <Select
+                showSearch
+                placeholder="搜索并选择麻将牌"
+                optionFilterProp="children"
+                filterOption={(input, option) =>
+                  option?.children?.toLowerCase().indexOf(input.toLowerCase()) >= 0
+                }
+              >
+                {majongIconOptions.map(option => (
+                  <Select.Option key={option.value} value={option.value}>
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                      <img 
+                        src={option.image} 
+                        alt={option.label} 
+                        style={{ width: 24, height: 30, marginRight: 8 }} 
+                      />
+                      {option.label}
+                    </div>
+                  </Select.Option>
+                ))}
+              </Select>
             </Form.Item>
           </div>
 
