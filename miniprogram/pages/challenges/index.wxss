@@ -30,14 +30,15 @@
 .questions-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20rpx;
+  gap: 30rpx;
 }
 
 .question-card {
   background: #7EA4D5;
   border-radius: 15rpx;
   box-shadow: 0 4rpx 12rpx rgba(74, 144, 226, 0.1);
-  padding: 20rpx;
+  padding: 25rpx 20rpx;
+  min-height: 95rpx;
   display: flex;
   align-items: center;
   transition: transform 0.2s ease;
