@@ -28,7 +28,6 @@
   height: 80rpx;
   margin-bottom: 20rpx;
   border-radius: 15rpx;
-  background-color: #e8f2ff;
   display: flex;
   align-items: center;
   justify-content: center;
