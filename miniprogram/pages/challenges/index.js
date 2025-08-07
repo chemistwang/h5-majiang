@@ -71,6 +71,7 @@ Page({
               option_c_image: question.option_c_image,
               option_d_image: question.option_d_image,
               correct_answer: question.correct_answer,
+              correct_answer_image: question.correct_answer_image,
               explanation: question.explanation,
               audio_url: question.audio_url,
               level_id: question.level_id,

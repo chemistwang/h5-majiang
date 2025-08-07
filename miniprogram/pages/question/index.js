@@ -206,8 +206,8 @@ Page({
         answerExplanation:
           questionData.explanation ||
           `这道题的正确答案是${questionData.correct_answer}。这是一道拆塔题目，需要根据手牌的情况选择最优的打出方式。`,
-        answerImage: questionData.audio_url
-          ? `${baseUrl}/api/uploads/${questionData.audio_url}`
+        answerImage: questionData.correct_answer_image 
+          ? this.getMajongIconPath(questionData.correct_answer_image)
           : "",
       });
     } catch (error) {

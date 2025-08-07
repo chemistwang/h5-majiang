@@ -54,11 +54,34 @@ router.get("/", async (ctx) => {
     params.push(limit, offset);
     const result = await pool.query(query, params);
 
+    // 为每个题目添加correct_answer_image字段
+    const questionsWithAnswerImage = result.rows.map(question => {
+      let correct_answer_image = '';
+      switch (question.correct_answer) {
+        case 'A':
+          correct_answer_image = question.option_a_image;
+          break;
+        case 'B':
+          correct_answer_image = question.option_b_image;
+          break;
+        case 'C':
+          correct_answer_image = question.option_c_image;
+          break;
+        case 'D':
+          correct_answer_image = question.option_d_image;
+          break;
+      }
+      return {
+        ...question,
+        correct_answer_image
+      };
+    });
+
     ctx.body = {
       code: 200,
       message: "获取题目列表成功",
       data: {
-        questions: result.rows,
+        questions: questionsWithAnswerImage,
         pagination: {
           page: parseInt(page),
           limit: parseInt(limit),
