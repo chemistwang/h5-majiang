@@ -15,7 +15,7 @@ Page({
       },
       {
         id: "update-login",
-        name: "更新登录",
+        name: "重新登录",
         icon: "/assets/icons/login.png",
         action: "updateLogin",
       },
@@ -56,24 +56,15 @@ Page({
 
   handleUpdateLogin() {
     wx.showModal({
-      title: "更新登录",
-      content: "确认要重新登录吗？",
+      title: "重新登录",
+      content: "确认要重新加载小程序吗？",
       success: (res) => {
         if (res.confirm) {
-          // 清除本地登录信息
-          wx.clearStorageSync();
-
-          wx.showToast({
-            title: "已重新登录",
-            icon: "success",
+          // 清除token，这样重新加载后会触发微信登录
+          wx.removeStorageSync('token');
+          wx.reLaunch({
+            url: "/pages/challenges/index"
           });
-
-          // 可以跳转到登录页面或重新获取用户信息
-          setTimeout(() => {
-            wx.reLaunch({
-              url: "/pages/challenges/index",
-            });
-          }, 1500);
         }
       },
     });
