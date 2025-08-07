@@ -46,7 +46,7 @@ const Users = () => {
         search: searchText,
       };
 
-      const response = await axios.get("/api/admin/users", { params });
+      const response = await axios.get("/api/user/list", { params });
       setUsers(response.data.data.users);
       setTotal(response.data.data.total);
     } catch (error) {
@@ -58,21 +58,11 @@ const Users = () => {
 
   const handleViewDetail = async (user) => {
     try {
-      const response = await axios.get(`/api/admin/users/${user.id}/detail`);
+      const response = await axios.get(`/api/user/${user.id}/detail`);
       setSelectedUser(response.data.data);
       setDetailVisible(true);
     } catch (error) {
       message.error("获取用户详情失败");
-    }
-  };
-
-  const handleDelete = async (id) => {
-    try {
-      await axios.delete(`/api/admin/users/${id}`);
-      message.success("删除成功");
-      fetchUsers();
-    } catch (error) {
-      message.error("删除失败");
     }
   };
 
