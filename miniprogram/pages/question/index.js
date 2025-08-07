@@ -79,7 +79,7 @@ Page({
     if (app.globalData.allQuestions) {
       const currentIndex = app.globalData.currentQuestionIndex || 0;
       const totalQuestions = app.globalData.allQuestions.length;
-      
+
       this.setData({
         totalQuestions: totalQuestions,
         currentQuestionIndex: currentIndex,
@@ -96,7 +96,7 @@ Page({
     const currentLevelId = this.data.currentLevelId;
 
     wx.setNavigationBarTitle({
-      title: `第${currentLevelId}题`,
+      title: "拆塔训练",
     });
 
     this.setData({ loading: true });
@@ -112,7 +112,9 @@ Page({
         // 转换数据格式为页面所需格式，题目图片使用接口返回的数据，选项图片使用本地assets资源
         const formattedQuestionData = {
           title: `第${currentLevelId}题`,
-          image: questionData.question_image_url ? `${baseUrl}/api/uploads/${questionData.question_image_url}` : this.getRandomMajongIcon(),
+          image: questionData.question_image_url
+            ? `${baseUrl}/api/uploads/${questionData.question_image_url}`
+            : this.getRandomMajongIcon(),
           prompt: "这手牌，应该打哪一张？",
           options: [
             {
@@ -176,7 +178,6 @@ Page({
     return `/assets/majongIcon/${majongIcons[randomIndex]}.jpg`;
   },
 
-
   onOptionTap(e) {
     if (this.data.answered) return;
 
@@ -206,7 +207,7 @@ Page({
         answerExplanation:
           questionData.explanation ||
           `这道题的正确答案是${questionData.correct_answer}。这是一道拆塔题目，需要根据手牌的情况选择最优的打出方式。`,
-        answerImage: questionData.correct_answer_image 
+        answerImage: questionData.correct_answer_image
           ? this.getMajongIconPath(questionData.correct_answer_image)
           : "",
       });
@@ -222,16 +223,16 @@ Page({
 
   onNextQuestion() {
     if (!this.data.canGoNext) return;
-    
+
     const app = getApp();
     const nextIndex = this.data.currentQuestionIndex + 1;
     const nextQuestionData = app.globalData.allQuestions[nextIndex];
-    
+
     if (nextQuestionData) {
       // 更新全局数据
       app.globalData.currentQuestionData = nextQuestionData;
       app.globalData.currentQuestionIndex = nextIndex;
-      
+
       // 更新页面数据
       this.setData({
         currentQuestionIndex: nextIndex,
@@ -239,12 +240,12 @@ Page({
         canGoPrev: nextIndex > 0,
         canGoNext: nextIndex < app.globalData.allQuestions.length - 1,
         // 重置答题状态
-        selectedAnswer: '',
+        selectedAnswer: "",
         answered: false,
-        answerExplanation: '',
-        answerImage: ''
+        answerExplanation: "",
+        answerImage: "",
       });
-      
+
       // 重新加载题目
       this.loadQuestion();
     }
@@ -252,16 +253,16 @@ Page({
 
   onPrevQuestion() {
     if (!this.data.canGoPrev) return;
-    
+
     const app = getApp();
     const prevIndex = this.data.currentQuestionIndex - 1;
     const prevQuestionData = app.globalData.allQuestions[prevIndex];
-    
+
     if (prevQuestionData) {
       // 更新全局数据
       app.globalData.currentQuestionData = prevQuestionData;
       app.globalData.currentQuestionIndex = prevIndex;
-      
+
       // 更新页面数据
       this.setData({
         currentQuestionIndex: prevIndex,
@@ -269,12 +270,12 @@ Page({
         canGoPrev: prevIndex > 0,
         canGoNext: prevIndex < app.globalData.allQuestions.length - 1,
         // 重置答题状态
-        selectedAnswer: '',
+        selectedAnswer: "",
         answered: false,
-        answerExplanation: '',
-        answerImage: ''
+        answerExplanation: "",
+        answerImage: "",
       });
-      
+
       // 重新加载题目
       this.loadQuestion();
     }
@@ -282,41 +283,47 @@ Page({
 
   onSelectQuestionBank() {
     this.setData({
-      showQuestionPicker: true
+      showQuestionPicker: true,
     });
   },
 
   onQuestionPickerClose() {
     this.setData({
-      showQuestionPicker: false
+      showQuestionPicker: false,
     });
   },
 
   onQuestionSelect(e) {
-    const selectedQuestionIndex = parseInt(e.currentTarget.dataset.question) - 1;
+    const selectedQuestionIndex =
+      parseInt(e.currentTarget.dataset.question) - 1;
     const app = getApp();
-    
-    if (app.globalData.allQuestions && app.globalData.allQuestions[selectedQuestionIndex]) {
-      const selectedQuestionData = app.globalData.allQuestions[selectedQuestionIndex];
-      
+
+    if (
+      app.globalData.allQuestions &&
+      app.globalData.allQuestions[selectedQuestionIndex]
+    ) {
+      const selectedQuestionData =
+        app.globalData.allQuestions[selectedQuestionIndex];
+
       // 更新全局数据
       app.globalData.currentQuestionData = selectedQuestionData;
       app.globalData.currentQuestionIndex = selectedQuestionIndex;
-      
+
       // 更新页面数据
       this.setData({
         currentQuestionIndex: selectedQuestionIndex,
         currentLevelId: selectedQuestionData.level_id,
         canGoPrev: selectedQuestionIndex > 0,
-        canGoNext: selectedQuestionIndex < app.globalData.allQuestions.length - 1,
+        canGoNext:
+          selectedQuestionIndex < app.globalData.allQuestions.length - 1,
         showQuestionPicker: false,
         // 重置答题状态
-        selectedAnswer: '',
+        selectedAnswer: "",
         answered: false,
-        answerExplanation: '',
-        answerImage: ''
+        answerExplanation: "",
+        answerImage: "",
       });
-      
+
       // 重新加载题目
       this.loadQuestion();
     }
