@@ -40,8 +40,8 @@ const majongIcons = [
 
 Page({
   data: {
-    questionId: null,
-    currentQuestion: 1,
+    levelId: null,
+    currentLevelId: 1,
     totalQuestions: 1000,
     questionData: {
       title: "",
@@ -64,10 +64,10 @@ Page({
   },
 
   onLoad(options) {
-    const { questionId } = options;
+    const { levelId } = options;
     this.setData({
-      questionId: parseInt(questionId) || 1,
-      currentQuestion: parseInt(questionId) || 1,
+      levelId: parseInt(levelId) || 1,
+      currentLevelId: parseInt(levelId) || 1,
     });
 
     // 设置题目总数
@@ -82,10 +82,10 @@ Page({
   },
 
   loadQuestion() {
-    const questionIndex = this.data.currentQuestion;
+    const currentLevelId = this.data.currentLevelId;
 
     wx.setNavigationBarTitle({
-      title: `第${questionIndex}题`,
+      title: `第${currentLevelId}题`,
     });
 
     this.setData({ loading: true });
@@ -93,14 +93,14 @@ Page({
     try {
       // 从全局数据中获取题目信息，不再调用接口
       const app = getApp();
-      const questionData = this.getQuestionByIndex(questionIndex);
+      const questionData = app.globalData.currentQuestionData;
 
       if (questionData) {
         const baseUrl = app.globalData.baseUrl.replace("/api", "");
 
         // 转换数据格式为页面所需格式，题目图片使用接口返回的数据，选项图片使用本地assets资源
         const formattedQuestionData = {
-          title: `第${questionIndex}题`,
+          title: `第${currentLevelId}题`,
           image: questionData.question_image_url ? `${baseUrl}/api/uploads/${questionData.question_image_url}` : this.getRandomMajongIcon(),
           prompt: "这手牌，应该打哪一张？",
           options: [

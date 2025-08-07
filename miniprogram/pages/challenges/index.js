@@ -54,10 +54,8 @@ Page({
       // 转换API数据格式，保存完整题目信息
       const formattedQuestions = (response.questions || []).map(
         (question, index) => {
-          const questionIndex = (this.data.currentPage - 1) * 10 + index + 1;
           return {
             id: question.id,
-            questionIndex: questionIndex, // 用于显示题目序号和导航
             image: this.getRandomMajongIcon(), // 使用随机麻将图片
             level_id: question.level_id,
             category_name: question.category_name,
@@ -118,7 +116,7 @@ Page({
     app.globalData.allQuestions = this.data.questions.map(q => q.fullQuestionData);
     
     wx.navigateTo({
-      url: `/pages/question/index?questionId=${questionData.questionIndex}`,
+      url: `/pages/question/index?levelId=${questionData.level_id}`,
     });
   },
 
