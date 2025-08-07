@@ -3,24 +3,18 @@
   <view class="user-info-section">
     <view class="user-info-card">
       <view class="user-type">{{userInfo.type}}【会员ID：{{userInfo.id}}】</view>
+      <view class="user-nickname" wx:if="{{userInfo.nickname && userInfo.nickname !== '未设置' && userInfo.nickname !== '未登录'}}">昵称：{{userInfo.nickname}}</view>
       <view class="expire-date">到期使用日期：{{userInfo.expireDate}}</view>
+      <view class="activation-status" wx:if="{{userInfo.activation_code}}">
+        <text class="activation-code-label">当前激活码：</text>
+        <text class="activation-code-value">{{userInfo.activation_code}}</text>
+      </view>
+      <view class="login-hint" wx:if="{{!isLoggedIn}}">
+        <text class="hint-text">请先进入首页登录获取您的会员ID</text>
+      </view>
     </view>
   </view>
-  
-  <!-- 绑定激活码部分 -->
-  <view class="bind-section">
-    <t-button 
-      theme="primary" 
-      size="large" 
-      block
-      bindtap="onBindActivationCode"
-      class="bind-button"
-    >
-      绑定激活码
-    </t-button>
-  </view>
-  
-  <!-- 联系我们部分 -->
+   <!-- 联系我们部分 -->
   <view class="contact-section">
     <view class="contact-item" bindtap="onContactUs">
       <text class="contact-text">联系我们</text>
@@ -28,22 +22,3 @@
     </view>
   </view>
 </view>
-
-<!-- 激活码输入弹窗 -->
-<t-dialog
-  visible="{{showDialog}}"
-  title="输入激活码"
-  confirm-btn="确认"
-  cancel-btn="取消"
-  bind:confirm="onConfirmActivation"
-  bind:cancel="onDialogClose"
->
-  <view class="dialog-content">
-    <t-input
-      placeholder="请输入激活码"
-      value="{{activationCode}}"
-      bind:change="onInputChange"
-      class="activation-input"
-    />
-  </view>
-</t-dialog>

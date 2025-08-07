@@ -22,9 +22,50 @@
   margin-bottom: 20rpx;
 }
 
+.user-nickname {
+  font-size: 26rpx;
+  color: #4A90E2;
+  margin-bottom: 15rpx;
+}
+
 .expire-date {
   font-size: 28rpx;
   color: #666;
+  margin-bottom: 15rpx;
+}
+
+.activation-status {
+  padding: 20rpx;
+  background-color: #f0f8ff;
+  border-radius: 10rpx;
+  border: 1rpx solid #e1f4fd;
+  margin-top: 20rpx;
+}
+
+.activation-code-label {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.activation-code-value {
+  font-size: 28rpx;
+  color: #4A90E2;
+  font-weight: bold;
+  margin-left: 10rpx;
+}
+
+.login-hint {
+  text-align: center;
+  padding: 20rpx;
+  background-color: #fff3cd;
+  border-radius: 10rpx;
+  border: 1rpx solid #ffeaa7;
+  margin-top: 20rpx;
+}
+
+.hint-text {
+  font-size: 24rpx;
+  color: #856404;
 }
 
 .bind-section {
