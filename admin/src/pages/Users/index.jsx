@@ -86,6 +86,7 @@ const Users = () => {
     },
     {
       title: "昵称",
+      width: 120,
       dataIndex: "nickname",
       render: (text) => text || "未设置",
     },
@@ -121,16 +122,6 @@ const Users = () => {
           >
             详情
           </Button>
-          <Popconfirm
-            title="确定删除这个用户吗？"
-            onConfirm={() => handleDelete(record.id)}
-            okText="确定"
-            cancelText="取消"
-          >
-            <Button type="link" size="small" danger icon={<DeleteOutlined />}>
-              删除
-            </Button>
-          </Popconfirm>
         </Space>
       ),
     },
@@ -185,85 +176,6 @@ const Users = () => {
           scroll={{ x: 1000 }}
         />
       </Card>
-
-      <Modal
-        title="用户详情"
-        open={detailVisible}
-        onCancel={() => setDetailVisible(false)}
-        footer={null}
-        width={800}
-      >
-        {selectedUser && (
-          <div style={{ padding: "20px 0" }}>
-            <Descriptions
-              bordered
-              column={2}
-              items={[
-                {
-                  key: "avatar",
-                  label: "头像",
-                  children: (
-                    <Avatar
-                      src={selectedUser.avatar_url}
-                      icon={<UserOutlined />}
-                      size={60}
-                    />
-                  ),
-                },
-                {
-                  key: "user_id",
-                  label: "用户ID",
-                  children: <Tag color="blue">{selectedUser.user_id}</Tag>,
-                },
-                {
-                  key: "nickname",
-                  label: "昵称",
-                  children: selectedUser.nickname || "未设置",
-                },
-                {
-                  key: "activation_code",
-                  label: "激活码",
-                  children: selectedUser.activation_code ? (
-                    <Tag color="green">{selectedUser.activation_code}</Tag>
-                  ) : (
-                    "未绑定"
-                  ),
-                },
-                {
-                  key: "created_at",
-                  label: "注册时间",
-                  children: new Date(selectedUser.created_at).toLocaleString(),
-                },
-                {
-                  key: "total_answers",
-                  label: "总答题数",
-                  children: selectedUser.stats?.total_answers || 0,
-                },
-                {
-                  key: "correct_answers",
-                  label: "正确答题数",
-                  children: selectedUser.stats?.correct_answers || 0,
-                },
-                {
-                  key: "correct_rate",
-                  label: "正确率",
-                  children: `${selectedUser.stats?.correct_rate || 0}%`,
-                },
-                {
-                  key: "completed_levels",
-                  label: "完成关卡数",
-                  children: selectedUser.stats?.completed_levels || 0,
-                },
-                {
-                  key: "last_active",
-                  label: "最后活跃",
-                  children: new Date(selectedUser.updated_at).toLocaleString(),
-                },
-              ]}
-            />
-          </div>
-        )}
-      </Modal>
     </div>
   );
 };
