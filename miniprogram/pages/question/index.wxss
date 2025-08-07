@@ -1,6 +1,6 @@
 .question-container {
   padding: 20rpx;
-  background-color: #f5f7fa;
+  background-color: #2d6dc0;
   min-height: 100vh;
 }
 
@@ -14,7 +14,7 @@
 
 .loading-text {
   font-size: 28rpx;
-  color: #4A90E2;
+  color: #4a90e2;
 }
 
 /* 第1部分：标题 */
@@ -26,7 +26,7 @@
 .question-title {
   font-size: 36rpx;
   font-weight: bold;
-  color: #4A90E2;
+  color: #fff;
 }
 
 /* 第2部分：题干图片 */
@@ -50,7 +50,7 @@
 
 .prompt-text {
   font-size: 32rpx;
-  color: #333;
+  color: white;
   font-weight: 500;
 }
 
@@ -60,22 +60,25 @@
 }
 
 .options-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   gap: 20rpx;
+  justify-content: space-between;
 }
 
 .option-item {
-  background: white;
+  flex: 1;
+  background: transparent;
   border-radius: 15rpx;
-  padding: 20rpx;
+  padding: 15rpx 10rpx;
   text-align: center;
-  box-shadow: 0 4rpx 12rpx rgba(74, 144, 226, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   transition: all 0.3s ease;
 }
 
 .option-item.selected {
-  border: 3rpx solid #4A90E2;
+  border: 3rpx solid #4a90e2;
   transform: scale(1.02);
 }
 
@@ -84,16 +87,22 @@
 }
 
 .option-label {
-  display: block;
+  display: inline-block;
   font-size: 28rpx;
   font-weight: bold;
-  color: #4A90E2;
+  color: white;
   margin-bottom: 15rpx;
+  border: 2rpx solid white;
+  border-radius: 8rpx;
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 36rpx;
+  text-align: center;
 }
 
 .option-image {
-  width: 120rpx;
-  height: 120rpx;
+  width: 80rpx;
+  height: 100rpx;
   border-radius: 8rpx;
   background-color: #f0f8ff;
 }
@@ -114,7 +123,7 @@
 .answer-title text {
   font-size: 32rpx;
   font-weight: bold;
-  color: #4A90E2;
+  color: #4a90e2;
 }
 
 .answer-image-section {
@@ -135,7 +144,7 @@
 }
 
 .audio-btn {
-  background: linear-gradient(135deg, #4A90E2 0%, #2E5BBA 100%);
+  background: linear-gradient(135deg, #4a90e2 0%, #2e5bba 100%);
   color: white;
   border: none;
   border-radius: 25rpx;
@@ -163,8 +172,8 @@
   flex: 1;
   margin: 0 10rpx;
   background: white;
-  color: #4A90E2;
-  border: 2rpx solid #4A90E2;
+  color: #4a90e2;
+  border: 2rpx solid #4a90e2;
   border-radius: 25rpx;
   padding: 15rpx 0;
   font-size: 26rpx;
@@ -245,7 +254,7 @@
 }
 
 .question-number.current {
-  background: #4A90E2;
+  background: #4a90e2;
   color: white;
 }
 
