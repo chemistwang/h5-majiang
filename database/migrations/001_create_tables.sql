@@ -46,7 +46,6 @@ CREATE TABLE questions (
     correct_answer CHAR(1) CHECK (correct_answer IN ('A','B','C','D')),
     explanation TEXT, -- 解答内容
     audio_url TEXT, -- 解答音频
-    difficulty INTEGER DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

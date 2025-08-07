@@ -55,25 +55,25 @@ router.get("/", async (ctx) => {
     const result = await pool.query(query, params);
 
     // 为每个题目添加correct_answer_image字段
-    const questionsWithAnswerImage = result.rows.map(question => {
-      let correct_answer_image = '';
+    const questionsWithAnswerImage = result.rows.map((question) => {
+      let correct_answer_image = "";
       switch (question.correct_answer) {
-        case 'A':
+        case "A":
           correct_answer_image = question.option_a_image;
           break;
-        case 'B':
+        case "B":
           correct_answer_image = question.option_b_image;
           break;
-        case 'C':
+        case "C":
           correct_answer_image = question.option_c_image;
           break;
-        case 'D':
+        case "D":
           correct_answer_image = question.option_d_image;
           break;
       }
       return {
         ...question,
-        correct_answer_image
+        correct_answer_image,
       };
     });
 
@@ -229,7 +229,6 @@ router.put("/:id", adminAuth, async (ctx) => {
       correct_answer,
       explanation,
       audio_url,
-      difficulty,
     } = ctx.request.body;
 
     // 验证题目是否存在
@@ -303,7 +302,6 @@ router.put("/:id", adminAuth, async (ctx) => {
         correct_answer = COALESCE($8, correct_answer),
         explanation = COALESCE($9, explanation),
         audio_url = COALESCE($10, audio_url),
-        difficulty = COALESCE($11, difficulty)
       WHERE id = $13 
       RETURNING *`,
       [
@@ -317,7 +315,6 @@ router.put("/:id", adminAuth, async (ctx) => {
         correct_answer,
         explanation,
         audio_url,
-        difficulty,
         id,
       ]
     );
