@@ -143,7 +143,7 @@ const Questions = () => {
 
       const response = await axios.get("/api/questions", { params });
       setQuestions(response.data.data.questions);
-      setTotal(response.data.data.total);
+      setTotal(response.data.data.total || response.data.data.pagination?.total);
     } catch (error) {
       message.error("获取题目列表失败");
     } finally {
@@ -262,6 +262,14 @@ const Questions = () => {
   });
 
   const columns = [
+    {
+      title: "序号",
+      width: 80,
+      align: "center",
+      render: (text, record, index) => {
+        return (current - 1) * pageSize + index + 1;
+      },
+    },
     {
       title: "关卡ID",
       dataIndex: "level_id",

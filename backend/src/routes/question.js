@@ -82,6 +82,7 @@ router.get("/", async (ctx) => {
       message: "获取题目列表成功",
       data: {
         questions: questionsWithAnswerImage,
+        total,
         pagination: {
           page: parseInt(page),
           limit: parseInt(limit),
