@@ -5,7 +5,7 @@ Page({
         id: "red-mahjong",
         name: "红中麻将",
         icon: "/assets/icons/zhong.png",
-        url: "/pages/red-mahjong/index",
+        url: "/pages/question/index?category_id=2",
       },
       {
         id: "activation",
