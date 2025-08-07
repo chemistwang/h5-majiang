@@ -46,6 +46,7 @@ Page({
     currentQuestionIndex: 0,
     canGoPrev: false,
     canGoNext: false,
+    allQuestions: [],
     questionData: {
       title: "",
       image: "",
@@ -84,6 +85,7 @@ Page({
         currentQuestionIndex: currentIndex,
         canGoPrev: currentIndex > 0,
         canGoNext: currentIndex < totalQuestions - 1,
+        allQuestions: app.globalData.allQuestions,
       });
     }
 
@@ -279,7 +281,45 @@ Page({
   },
 
   onSelectQuestionBank() {
-    wx.navigateBack();
+    this.setData({
+      showQuestionPicker: true
+    });
+  },
+
+  onQuestionPickerClose() {
+    this.setData({
+      showQuestionPicker: false
+    });
+  },
+
+  onQuestionSelect(e) {
+    const selectedQuestionIndex = parseInt(e.currentTarget.dataset.question) - 1;
+    const app = getApp();
+    
+    if (app.globalData.allQuestions && app.globalData.allQuestions[selectedQuestionIndex]) {
+      const selectedQuestionData = app.globalData.allQuestions[selectedQuestionIndex];
+      
+      // 更新全局数据
+      app.globalData.currentQuestionData = selectedQuestionData;
+      app.globalData.currentQuestionIndex = selectedQuestionIndex;
+      
+      // 更新页面数据
+      this.setData({
+        currentQuestionIndex: selectedQuestionIndex,
+        currentLevelId: selectedQuestionData.level_id,
+        canGoPrev: selectedQuestionIndex > 0,
+        canGoNext: selectedQuestionIndex < app.globalData.allQuestions.length - 1,
+        showQuestionPicker: false,
+        // 重置答题状态
+        selectedAnswer: '',
+        answered: false,
+        answerExplanation: '',
+        answerImage: ''
+      });
+      
+      // 重新加载题目
+      this.loadQuestion();
+    }
   },
 
   onPlayAudio() {

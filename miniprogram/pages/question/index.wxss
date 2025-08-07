@@ -232,9 +232,12 @@
   line-height: 60rpx;
 }
 
-.question-grid {
+.question-grid-container {
   padding: 30rpx;
-  max-height: 500rpx;
+  height: 500rpx;
+}
+
+.question-grid {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
   gap: 20rpx;
