@@ -1,6 +1,6 @@
 <view class="challenges-container">
   <!-- 顶部标题图片 -->
-  <view class="header-section header-image" style="background-image: url('/assets/title_bg.jpg'); background-size: contain; background-repeat: no-repeat; background-position: center;"></view>
+  <view class="header-section header-image" style="background-image: url('/assets/title_bg.jpg'); background-size: 100%; background-repeat: no-repeat; background-position: center;"></view>
   
   <!-- 题目总数显示 -->
   <view class="count-section">
