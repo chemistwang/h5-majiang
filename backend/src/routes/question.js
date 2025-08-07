@@ -160,6 +160,22 @@ router.post("/", adminAuth, async (ctx) => {
       return;
     }
 
+    // 检查level_id是否重复
+    const duplicateCheck = await pool.query(
+      "SELECT id FROM questions WHERE category_id = $1 AND level_id = $2",
+      [category_id, levelIdNum]
+    );
+
+    if (duplicateCheck.rows.length > 0) {
+      ctx.status = 400;
+      ctx.body = {
+        code: 400,
+        message: `关卡ID ${levelIdNum} 在该分类中已存在`,
+        data: null,
+      };
+      return;
+    }
+
     const result = await pool.query(
       `INSERT INTO questions (
         category_id, level_id, question_image_url, 
@@ -253,6 +269,25 @@ router.put("/:id", adminAuth, async (ctx) => {
         data: null,
       };
       return;
+    }
+
+    // 检查level_id是否重复（如果要更新level_id的话）
+    if (level_id !== undefined && category_id !== undefined) {
+      const levelIdNum = parseInt(level_id);
+      const duplicateCheck = await pool.query(
+        "SELECT id FROM questions WHERE category_id = $1 AND level_id = $2 AND id != $3",
+        [category_id, levelIdNum, id]
+      );
+
+      if (duplicateCheck.rows.length > 0) {
+        ctx.status = 400;
+        ctx.body = {
+          code: 400,
+          message: `关卡ID ${levelIdNum} 在该分类中已存在`,
+          data: null,
+        };
+        return;
+      }
     }
 
     const result = await pool.query(
