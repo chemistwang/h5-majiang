@@ -55,26 +55,8 @@ Page({
       const formattedQuestions = (response.questions || []).map(
         (question, index) => {
           return {
-            id: question.id,
-            image: this.getRandomMajongIcon(), // 使用随机麻将图片
-            level_id: question.level_id,
-            category_name: question.category_name,
-            correct_answer: question.correct_answer,
-            // 保存完整题目数据用于传递
-            fullQuestionData: {
-              id: question.id,
-              question_image_url: question.question_image_url,
-              option_a_image: question.option_a_image,
-              option_b_image: question.option_b_image,
-              option_c_image: question.option_c_image,
-              option_d_image: question.option_d_image,
-              correct_answer: question.correct_answer,
-              correct_answer_image: question.correct_answer_image,
-              explanation: question.explanation,
-              audio_url: question.audio_url,
-              level_id: question.level_id,
-              category_name: question.category_name
-            }
+            ...question, // 直接使用API返回的完整数据
+            image: this.getRandomMajongIcon(), // 添加随机麻将图片用于列表显示
           };
         }
       );
@@ -112,8 +94,8 @@ Page({
     
     // 将题目数据存储到全局，供question页面使用
     const app = getApp();
-    app.globalData.currentQuestionData = questionData.fullQuestionData;
-    app.globalData.allQuestions = this.data.questions.map(q => q.fullQuestionData);
+    app.globalData.currentQuestionData = questionData;
+    app.globalData.allQuestions = this.data.questions;
     
     wx.navigateTo({
       url: `/pages/question/index?levelId=${questionData.level_id}`,
