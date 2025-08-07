@@ -77,7 +77,6 @@ users (
   avatar_url TEXT,
   user_id VARCHAR(50) UNIQUE, -- 显示用ID
   activation_code VARCHAR(50), -- 激活码
-  sound_enabled BOOLEAN DEFAULT true, -- 音效开关
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

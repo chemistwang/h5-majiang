@@ -103,7 +103,6 @@ App({
     console.log("  - 昵称:", loginData.user.nickname || "未设置");
     console.log("  - 头像:", loginData.user.avatar_url || "未设置");
     console.log("  - 微信OpenID:", loginData.user.openid);
-    console.log("  - 音频设置:", loginData.user.sound_enabled);
     console.log("  - 激活码:", loginData.user.activation_code || "未设置");
     console.log("  - 创建时间:", loginData.user.created_at);
     console.log("  - 更新时间:", loginData.user.updated_at);
@@ -128,7 +127,6 @@ App({
       success: (res) => {
         if (res.data.code === 200) {
           this.globalData.userInfo = res.data.data;
-          this.globalData.soundEnabled = res.data.data.sound_enabled;
         }
       },
     });

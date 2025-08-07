@@ -27,7 +27,6 @@ router.get("/list", adminAuth, async (ctx) => {
         openid,
         nickname,
         avatar_url,
-        sound_enabled,
         activation_code,
         created_at,
         updated_at
@@ -97,7 +96,6 @@ router.get("/:userId", adminAuth, async (ctx) => {
         openid,
         nickname,
         avatar_url,
-        sound_enabled,
         activation_code,
         created_at,
         updated_at
@@ -134,19 +132,18 @@ router.get("/:userId", adminAuth, async (ctx) => {
 
 // 更新用户信息
 router.put("/profile", adminAuth, async (ctx) => {
-  const { nickname, avatar_url, sound_enabled } = ctx.request.body;
+  const { nickname, avatar_url } = ctx.request.body;
   const userId = ctx.user.id;
 
   try {
     const result = await pool.query(
       `UPDATE users 
        SET nickname = COALESCE($1, nickname), 
-           avatar_url = COALESCE($2, avatar_url), 
-           sound_enabled = COALESCE($3, sound_enabled),
+           avatar_url = COALESCE($2, avatar_url),
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $4 
-       RETURNING id, user_id, nickname, avatar_url, sound_enabled`,
-      [nickname, avatar_url, sound_enabled, userId]
+       RETURNING id, user_id, nickname, avatar_url`,
+      [nickname, avatar_url, userId]
     );
 
     ctx.body = {

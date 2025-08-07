@@ -94,7 +94,6 @@ router.post("/wechat-login", async (ctx) => {
           user_id: user.user_id,
           nickname: user.nickname,
           avatar_url: user.avatar_url,
-          sound_enabled: user.sound_enabled,
         },
       },
     };

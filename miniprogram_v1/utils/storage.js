@@ -3,11 +3,11 @@ class Storage {
   // 设置存储
   static set(key, data) {
     try {
-      const value = typeof data === 'object' ? JSON.stringify(data) : data;
+      const value = typeof data === "object" ? JSON.stringify(data) : data;
       wx.setStorageSync(key, value);
       return true;
     } catch (error) {
-      console.error('存储数据失败:', error);
+      console.error("存储数据失败:", error);
       return false;
     }
   }
@@ -17,7 +17,7 @@ class Storage {
     try {
       const value = wx.getStorageSync(key);
       if (!value) return defaultValue;
-      
+
       // 尝试解析JSON
       try {
         return JSON.parse(value);
@@ -25,7 +25,7 @@ class Storage {
         return value;
       }
     } catch (error) {
-      console.error('获取存储数据失败:', error);
+      console.error("获取存储数据失败:", error);
       return defaultValue;
     }
   }
@@ -36,7 +36,7 @@ class Storage {
       wx.removeStorageSync(key);
       return true;
     } catch (error) {
-      console.error('删除存储数据失败:', error);
+      console.error("删除存储数据失败:", error);
       return false;
     }
   }
@@ -47,7 +47,7 @@ class Storage {
       wx.clearStorageSync();
       return true;
     } catch (error) {
-      console.error('清空存储失败:', error);
+      console.error("清空存储失败:", error);
       return false;
     }
   }
@@ -56,7 +56,7 @@ class Storage {
   static has(key) {
     try {
       const value = wx.getStorageSync(key);
-      return value !== '';
+      return value !== "";
     } catch (error) {
       return false;
     }
@@ -69,50 +69,41 @@ class Storage {
       return {
         keys: info.keys,
         currentSize: info.currentSize,
-        limitSize: info.limitSize
+        limitSize: info.limitSize,
       };
     } catch (error) {
-      console.error('获取存储信息失败:', error);
+      console.error("获取存储信息失败:", error);
       return null;
     }
   }
 
   // 用户相关存储
   static setUserToken(token) {
-    return this.set('user_token', token);
+    return this.set("user_token", token);
   }
 
   static getUserToken() {
-    return this.get('user_token');
+    return this.get("user_token");
   }
 
   static removeUserToken() {
-    return this.remove('user_token');
+    return this.remove("user_token");
   }
 
   static setUserInfo(userInfo) {
-    return this.set('user_info', userInfo);
+    return this.set("user_info", userInfo);
   }
 
   static getUserInfo() {
-    return this.get('user_info');
-  }
-
-  // 设置相关存储
-  static setSoundEnabled(enabled) {
-    return this.set('sound_enabled', enabled);
-  }
-
-  static getSoundEnabled() {
-    return this.get('sound_enabled', true);
+    return this.get("user_info");
   }
 
   static setFontSize(size) {
-    return this.set('font_size', size);
+    return this.set("font_size", size);
   }
 
   static getFontSize() {
-    return this.get('font_size', 'medium');
+    return this.get("font_size", "medium");
   }
 
   // 答题进度相关存储
@@ -124,27 +115,28 @@ class Storage {
     return this.get(`level_progress_${levelId}`, {
       currentQuestion: 1,
       correctCount: 0,
-      isCompleted: false
+      isCompleted: false,
     });
   }
 
   static setQuestionCache(levelId, questions) {
     return this.set(`questions_cache_${levelId}`, {
       data: questions,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
   }
 
-  static getQuestionCache(levelId, maxAge = 300000) { // 5分钟缓存
+  static getQuestionCache(levelId, maxAge = 300000) {
+    // 5分钟缓存
     const cache = this.get(`questions_cache_${levelId}`);
     if (!cache) return null;
-    
+
     const now = Date.now();
     if (now - cache.timestamp > maxAge) {
       this.remove(`questions_cache_${levelId}`);
       return null;
     }
-    
+
     return cache.data;
   }
 
@@ -156,7 +148,7 @@ class Storage {
   static getReadingProgress(ebookId) {
     return this.get(`reading_progress_${ebookId}`, {
       page: 1,
-      scrollTop: 0
+      scrollTop: 0,
     });
   }
 
@@ -164,16 +156,16 @@ class Storage {
   static setAppSettings(settings) {
     const currentSettings = this.getAppSettings();
     const newSettings = { ...currentSettings, ...settings };
-    return this.set('app_settings', newSettings);
+    return this.set("app_settings", newSettings);
   }
 
   static getAppSettings() {
-    return this.get('app_settings', {
+    return this.get("app_settings", {
       soundEnabled: true,
-      fontSize: 'medium',
+      fontSize: "medium",
       autoNextQuestion: true,
       showExplanation: true,
-      vibrationEnabled: true
+      vibrationEnabled: true,
     });
   }
 
@@ -187,7 +179,7 @@ class Storage {
       questionsAnswered: 0,
       correctAnswers: 0,
       timeSpent: 0,
-      levelsCompleted: 0
+      levelsCompleted: 0,
     });
   }
 
@@ -195,20 +187,21 @@ class Storage {
   static setMistakesCache(categoryId, mistakes) {
     return this.set(`mistakes_cache_${categoryId}`, {
       data: mistakes,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
   }
 
-  static getMistakesCache(categoryId, maxAge = 600000) { // 10分钟缓存
+  static getMistakesCache(categoryId, maxAge = 600000) {
+    // 10分钟缓存
     const cache = this.get(`mistakes_cache_${categoryId}`);
     if (!cache) return null;
-    
+
     const now = Date.now();
     if (now - cache.timestamp > maxAge) {
       this.remove(`mistakes_cache_${categoryId}`);
       return null;
     }
-    
+
     return cache.data;
   }
 }

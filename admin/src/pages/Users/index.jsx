@@ -96,15 +96,6 @@ const Users = () => {
       render: (text) => (text ? <Tag color="green">{text}</Tag> : "未绑定"),
     },
     {
-      title: "音效设置",
-      dataIndex: "sound_enabled",
-      width: 100,
-      align: "center",
-      render: (enabled) => (
-        <Tag color={enabled ? "green" : "red"}>{enabled ? "开启" : "关闭"}</Tag>
-      ),
-    },
-    {
       title: "注册时间",
       dataIndex: "created_at",
       width: 160,
@@ -236,15 +227,6 @@ const Users = () => {
                     <Tag color="green">{selectedUser.activation_code}</Tag>
                   ) : (
                     "未绑定"
-                  ),
-                },
-                {
-                  key: "sound_enabled",
-                  label: "音效设置",
-                  children: (
-                    <Tag color={selectedUser.sound_enabled ? "green" : "red"}>
-                      {selectedUser.sound_enabled ? "开启" : "关闭"}
-                    </Tag>
                   ),
                 },
                 {
