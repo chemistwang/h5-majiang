@@ -1,47 +1,61 @@
 <view class="challenges-container">
-  <!-- 顶部标题图片 -->
-  <view class="header-section header-image" style="background-image: url('/assets/title_bg.jpg'); background-size: 100%; background-repeat: no-repeat; background-position: center;"></view>
-  
-  <!-- 题目总数显示 -->
-  <view class="count-section">
-    <text class="count-text">共有 {{totalCount}} 道题目</text>
-  </view>
-  
-  <!-- 题目列表 -->
-  <view class="questions-grid">
-    <view 
-      class="question-card" 
-      wx:for="{{questions}}" 
-      wx:key="id"
-      bindtap="onQuestionTap"
-      data-index="{{index}}"
-    >
-      <view class="card-left question-image" style="background-image: url({{item.image}});">
-      </view>
-      <view class="card-right">
-        <text class="level-id">第{{item.level_id}}题</text>
-      </view>
+  <!-- 固定头部区域 -->
+  <view class="fixed-header">
+    <!-- 顶部标题图片 -->
+    <view class="header-section header-image" style="background-image: url('/assets/title_bg.jpg'); background-size: 100%; background-repeat: no-repeat; background-position: center;"></view>
+    
+    <!-- 题目总数显示 -->
+    <view class="count-section">
+      <text class="count-text">共有 {{totalCount}} 道题目</text>
     </view>
   </view>
   
-  <!-- 错误状态 -->
-  <view class="error-section" wx:if="{{error && questions.length === 0}}">
-    <text class="error-message">{{errorMessage}}</text>
-    <button class="retry-button" bindtap="onRetry">重试</button>
-  </view>
-  
-  <!-- 空状态 -->
-  <view class="empty-section" wx:if="{{!loading && !error && questions.length === 0}}">
-    <text class="empty-message">暂无题目数据</text>
-    <button class="retry-button" bindtap="onRetry">刷新</button>
-  </view>
-  
-  <!-- 加载更多 -->
-  <view class="loading-section" wx:if="{{loading}}">
-    <t-loading theme="dots" size="40rpx" text="加载中..." />
-  </view>
-  
-  <view class="no-more" wx:if="{{!hasMore && questions.length > 0}}">
-    <text>没有更多题目了</text>
-  </view>
+  <!-- 可滚动的题目列表 -->
+  <scroll-view 
+    class="scroll-content"
+    scroll-y
+    bindscrolltolower="onReachBottom"
+    enable-back-to-top
+    refresher-enabled
+    refresher-triggered="{{loading && questions.length === 0}}"
+    bindrefresherrefresh="onPullDownRefresh"
+  >
+    <!-- 题目列表 -->
+    <view class="questions-grid">
+      <view 
+        class="question-card" 
+        wx:for="{{questions}}" 
+        wx:key="id"
+        bindtap="onQuestionTap"
+        data-index="{{index}}"
+      >
+        <view class="card-left question-image" style="background-image: url({{item.image}});">
+        </view>
+        <view class="card-right">
+          <text class="level-id">第{{item.level_id}}题</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 错误状态 -->
+    <view class="error-section" wx:if="{{error && questions.length === 0}}">
+      <text class="error-message">{{errorMessage}}</text>
+      <button class="retry-button" bindtap="onRetry">重试</button>
+    </view>
+    
+    <!-- 空状态 -->
+    <view class="empty-section" wx:if="{{!loading && !error && questions.length === 0}}">
+      <text class="empty-message">暂无题目数据</text>
+      <button class="retry-button" bindtap="onRetry">刷新</button>
+    </view>
+    
+    <!-- 加载更多 -->
+    <view class="loading-section" wx:if="{{loading}}">
+      <t-loading theme="dots" size="40rpx" text="加载中..." />
+    </view>
+    
+    <view class="no-more" wx:if="{{!hasMore && questions.length > 0}}">
+      <text>没有更多题目了</text>
+    </view>
+  </scroll-view>
 </view>
