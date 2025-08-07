@@ -43,6 +43,9 @@ Page({
     levelId: null,
     currentLevelId: 1,
     totalQuestions: 1000,
+    currentQuestionIndex: 0,
+    canGoPrev: false,
+    canGoNext: false,
     questionData: {
       title: "",
       image: "",
@@ -70,11 +73,17 @@ Page({
       currentLevelId: parseInt(levelId) || 1,
     });
 
-    // 设置题目总数
+    // 设置题目总数和当前索引
     const app = getApp();
     if (app.globalData.allQuestions) {
+      const currentIndex = app.globalData.currentQuestionIndex || 0;
+      const totalQuestions = app.globalData.allQuestions.length;
+      
       this.setData({
-        totalQuestions: app.globalData.allQuestions.length,
+        totalQuestions: totalQuestions,
+        currentQuestionIndex: currentIndex,
+        canGoPrev: currentIndex > 0,
+        canGoNext: currentIndex < totalQuestions - 1,
       });
     }
 
@@ -210,21 +219,63 @@ Page({
   },
 
   onNextQuestion() {
-    if (!this.data.answered) return;
+    if (!this.data.canGoNext) return;
     
-    wx.showToast({
-      title: "请返回题目列表选择其他题目",
-      icon: "none",
-      duration: 2000
-    });
+    const app = getApp();
+    const nextIndex = this.data.currentQuestionIndex + 1;
+    const nextQuestionData = app.globalData.allQuestions[nextIndex];
+    
+    if (nextQuestionData) {
+      // 更新全局数据
+      app.globalData.currentQuestionData = nextQuestionData;
+      app.globalData.currentQuestionIndex = nextIndex;
+      
+      // 更新页面数据
+      this.setData({
+        currentQuestionIndex: nextIndex,
+        currentLevelId: nextQuestionData.level_id,
+        canGoPrev: nextIndex > 0,
+        canGoNext: nextIndex < app.globalData.allQuestions.length - 1,
+        // 重置答题状态
+        selectedAnswer: '',
+        answered: false,
+        answerExplanation: '',
+        answerImage: ''
+      });
+      
+      // 重新加载题目
+      this.loadQuestion();
+    }
   },
 
   onPrevQuestion() {
-    wx.showToast({
-      title: "请返回题目列表选择其他题目",
-      icon: "none", 
-      duration: 2000
-    });
+    if (!this.data.canGoPrev) return;
+    
+    const app = getApp();
+    const prevIndex = this.data.currentQuestionIndex - 1;
+    const prevQuestionData = app.globalData.allQuestions[prevIndex];
+    
+    if (prevQuestionData) {
+      // 更新全局数据
+      app.globalData.currentQuestionData = prevQuestionData;
+      app.globalData.currentQuestionIndex = prevIndex;
+      
+      // 更新页面数据
+      this.setData({
+        currentQuestionIndex: prevIndex,
+        currentLevelId: prevQuestionData.level_id,
+        canGoPrev: prevIndex > 0,
+        canGoNext: prevIndex < app.globalData.allQuestions.length - 1,
+        // 重置答题状态
+        selectedAnswer: '',
+        answered: false,
+        answerExplanation: '',
+        answerImage: ''
+      });
+      
+      // 重新加载题目
+      this.loadQuestion();
+    }
   },
 
   onSelectQuestionBank() {

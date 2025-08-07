@@ -65,9 +65,9 @@
     
     <!-- 底部三个按钮 -->
     <view class="bottom-actions">
-      <button class="action-btn" bind:tap="onPrevQuestion">上一题</button>
+      <button class="action-btn" bind:tap="onPrevQuestion" disabled="{{!canGoPrev}}">上一题</button>
       <button class="action-btn" bind:tap="onSelectQuestionBank">选择题库</button>
-      <button class="action-btn" bind:tap="onNextQuestion">下一题</button>
+      <button class="action-btn" bind:tap="onNextQuestion" disabled="{{!canGoNext}}">下一题</button>
     </view>
   </view>
   </view>

@@ -96,6 +96,7 @@ Page({
     const app = getApp();
     app.globalData.currentQuestionData = questionData;
     app.globalData.allQuestions = this.data.questions;
+    app.globalData.currentQuestionIndex = questionIndex; // 保存当前题目在列表中的索引
     
     wx.navigateTo({
       url: `/pages/question/index?levelId=${questionData.level_id}`,
