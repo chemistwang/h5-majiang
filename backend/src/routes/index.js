@@ -11,6 +11,7 @@ const router = new Router({
 });
 
 // 路由模块
+router.use("/wx", wxRoutes.routes(), wxRoutes.allowedMethods());
 router.use("/admin", adminRoutes.routes(), adminRoutes.allowedMethods());
 router.use(
   "/categories",

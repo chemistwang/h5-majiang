@@ -19,6 +19,7 @@ router.post("/wechat-login", async (ctx) => {
     return;
   }
 
+  console.log(code, "code");
   try {
     // 调用微信API获取openid
     const wechatResponse = await axios.get(
@@ -32,6 +33,8 @@ router.post("/wechat-login", async (ctx) => {
         },
       }
     );
+
+    console.log(wechatResponse);
 
     const { openid, session_key } = wechatResponse.data;
 
