@@ -21,12 +21,12 @@
   </view>
   
   <!-- 第3部分：提示文字 -->
-  <view class="prompt-section">
+  <view wx:if="{{!answered}}" class="prompt-section">
     <text class="prompt-text">{{questionData.prompt}}</text>
   </view>
   
   <!-- 第4部分：选项ABCD -->
-  <view class="options-section">
+  <view wx:if="{{!answered}}" class="options-section">
     <view class="options-grid">
       <view 
         wx:for="{{questionData.options}}" 
