@@ -165,17 +165,6 @@ Page({
     return `/assets/majongIcon/${majongIcons[randomIndex]}.jpg`;
   },
 
-  getQuestionByIndex(index) {
-    const app = getApp();
-    const allQuestions = app.globalData.allQuestions;
-
-    if (!allQuestions || allQuestions.length === 0) {
-      return null;
-    }
-
-    // 返回索引对应的题目（从1开始计数）
-    return allQuestions[index - 1] || null;
-  },
 
   onOptionTap(e) {
     if (this.data.answered) return;
@@ -192,13 +181,13 @@ Page({
 
   submitAnswer(userAnswer) {
     try {
-      const questionData = this.getQuestionByIndex(this.data.currentQuestion);
+      const app = getApp();
+      const questionData = app.globalData.currentQuestionData;
       if (!questionData) {
         throw new Error("题目数据不存在");
       }
 
       // 不再调用接口，直接使用本地数据
-      const app = getApp();
       const baseUrl = app.globalData.baseUrl.replace("/api", "");
 
       this.setData({
@@ -222,54 +211,24 @@ Page({
 
   onNextQuestion() {
     if (!this.data.answered) return;
-
-    const nextQuestion = this.data.currentQuestion + 1;
-    if (nextQuestion <= this.data.totalQuestions) {
-      this.setData({
-        currentQuestion: nextQuestion,
-        questionId: nextQuestion,
-      });
-      this.loadQuestion();
-    } else {
-      wx.showToast({
-        title: "已是最后一题",
-        icon: "none",
-      });
-    }
+    
+    wx.showToast({
+      title: "请返回题目列表选择其他题目",
+      icon: "none",
+      duration: 2000
+    });
   },
 
   onPrevQuestion() {
-    const prevQuestion = this.data.currentQuestion - 1;
-    if (prevQuestion >= 1) {
-      this.setData({
-        currentQuestion: prevQuestion,
-        questionId: prevQuestion,
-      });
-      this.loadQuestion();
-    } else {
-      wx.showToast({
-        title: "已是第一题",
-        icon: "none",
-      });
-    }
+    wx.showToast({
+      title: "请返回题目列表选择其他题目",
+      icon: "none", 
+      duration: 2000
+    });
   },
 
   onSelectQuestionBank() {
-    this.setData({ showQuestionPicker: true });
-  },
-
-  onQuestionPickerClose() {
-    this.setData({ showQuestionPicker: false });
-  },
-
-  onQuestionSelect(e) {
-    const questionNum = e.currentTarget.dataset.question;
-    this.setData({
-      currentQuestion: questionNum,
-      questionId: questionNum,
-      showQuestionPicker: false,
-    });
-    this.loadQuestion();
+    wx.navigateBack();
   },
 
   onPlayAudio() {
