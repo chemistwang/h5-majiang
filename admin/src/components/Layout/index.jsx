@@ -123,7 +123,7 @@ const Layout = ({ children }) => {
               fontWeight: "bold",
             }}
           >
-            {collapsed ? "麻将" : "麻将练习管理后台"}
+            {collapsed ? "后台" : "管理后台"}
           </h2>
         </div>
 

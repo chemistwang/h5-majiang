@@ -68,6 +68,17 @@
   color: #856404;
 }
 
+.refresh-section {
+  text-align: center;
+  margin-top: 20rpx;
+}
+
+.refresh-btn {
+  min-width: 160rpx;
+  height: 60rpx;
+  font-size: 24rpx;
+}
+
 .bind-section {
   margin-bottom: 40rpx;
 }

@@ -25,7 +25,7 @@ Page({
     this.getUserInfo();
   },
 
-  getUserInfo() {
+  async getUserInfo() {
     const app = getApp();
     console.log("🔍 激活码页面获取用户信息:", {
       isLoggedIn: app.globalData.isLoggedIn,
@@ -33,9 +33,9 @@ Page({
     });
 
     if (app.globalData.isLoggedIn && app.globalData.userInfo) {
-      // 从全局状态获取真实用户信息
+      // 先从全局状态获取基本信息
       const globalUserInfo = app.globalData.userInfo;
-      const userInfo = {
+      let userInfo = {
         id: globalUserInfo.user_id || globalUserInfo.id || "未设置",
         user_id: globalUserInfo.user_id,
         database_id: globalUserInfo.id,
@@ -46,6 +46,69 @@ Page({
         activation_code: globalUserInfo.activation_code,
         avatar_url: globalUserInfo.avatar_url,
       };
+
+      // 从服务器获取最新的用户信息，特别是激活码状态
+      try {
+        console.log("🔄 从服务器刷新用户信息...");
+        const token = wx.getStorageSync('token');
+        if (token) {
+          const response = await new Promise((resolve, reject) => {
+            wx.request({
+              url: `${app.globalData.baseUrl}/user/profile`,
+              method: 'GET',
+              header: {
+                'Authorization': `Bearer ${token}`,
+              },
+              success: resolve,
+              fail: reject
+            });
+          });
+
+          if (response.data && response.data.code === 200) {
+            const serverUserInfo = response.data.data;
+            console.log("✅ 服务器用户信息:", serverUserInfo);
+            
+            // 更新用户信息，特别关注激活码状态
+            userInfo = {
+              id: serverUserInfo.user_id || serverUserInfo.id || "未设置",
+              user_id: serverUserInfo.user_id,
+              database_id: serverUserInfo.id,
+              nickname: serverUserInfo.nickname || "未设置",
+              openid: serverUserInfo.openid,
+              type: serverUserInfo.activation_code ? "VIP用户" : "普通用户",
+              expireDate: serverUserInfo.activation_code ? "长期有效" : "未授权",
+              activation_code: serverUserInfo.activation_code,
+              avatar_url: serverUserInfo.avatar_url,
+              sound_enabled: serverUserInfo.sound_enabled,
+              created_at: serverUserInfo.created_at,
+              updated_at: serverUserInfo.updated_at
+            };
+
+            // 更新全局状态
+            app.globalData.userInfo = serverUserInfo;
+            
+            // 检查激活码状态是否有变化
+            if (globalUserInfo.activation_code !== serverUserInfo.activation_code) {
+              console.log("🆕 激活码状态已更新:", {
+                原有激活码: globalUserInfo.activation_code || '无',
+                最新激活码: serverUserInfo.activation_code || '无'
+              });
+              
+              // 如果有新的激活码，显示提示
+              if (!globalUserInfo.activation_code && serverUserInfo.activation_code) {
+                wx.showToast({
+                  title: `已获得激活码：${serverUserInfo.activation_code}`,
+                  icon: 'success',
+                  duration: 3000
+                });
+              }
+            }
+          }
+        }
+      } catch (error) {
+        console.warn("⚠️ 获取服务器用户信息失败:", error);
+        // 使用本地信息继续
+      }
 
       this.setData({
         userInfo,
@@ -58,6 +121,7 @@ Page({
         昵称: userInfo.nickname,
         用户类型: userInfo.type,
         激活状态: userInfo.expireDate,
+        激活码: userInfo.activation_code
       });
     } else {
       // 未登录状态
@@ -72,6 +136,33 @@ Page({
           activation_code: null,
         },
         isLoggedIn: false,
+      });
+    }
+  },
+
+  // 刷新用户状态
+  async onRefresh() {
+    console.log("🔄 用户主动刷新激活码状态...");
+    wx.showLoading({
+      title: '刷新中...',
+      mask: true
+    });
+
+    try {
+      await this.getUserInfo();
+      wx.hideLoading();
+      wx.showToast({
+        title: '刷新完成',
+        icon: 'success',
+        duration: 1500
+      });
+    } catch (error) {
+      wx.hideLoading();
+      console.error("❌ 刷新失败:", error);
+      wx.showToast({
+        title: '刷新失败，请重试',
+        icon: 'none',
+        duration: 2000
       });
     }
   },

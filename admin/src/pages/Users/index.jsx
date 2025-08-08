@@ -11,12 +11,10 @@ import {
   Popconfirm,
   message,
   Modal,
-  Descriptions,
 } from "antd";
 import {
   UserOutlined,
-  EyeOutlined,
-  DeleteOutlined,
+  KeyOutlined,
   SearchOutlined,
 } from "@ant-design/icons";
 import axios from "axios";
@@ -30,8 +28,7 @@ const Users = () => {
   const [current, setCurrent] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [searchText, setSearchText] = useState("");
-  const [detailVisible, setDetailVisible] = useState(false);
-  const [selectedUser, setSelectedUser] = useState(null);
+  const [generateLoading, setGenerateLoading] = useState({});
 
   useEffect(() => {
     fetchUsers();
@@ -48,7 +45,7 @@ const Users = () => {
 
       const response = await axios.get("/api/user/list", { params });
       setUsers(response.data.data.users);
-      setTotal(response.data.data.total);
+      setTotal(response.data.data.pagination.total);
     } catch (error) {
       message.error("获取用户列表失败");
     } finally {
@@ -56,14 +53,58 @@ const Users = () => {
     }
   };
 
-  const handleViewDetail = async (user) => {
-    try {
-      const response = await axios.get(`/api/user/${user.id}/detail`);
-      setSelectedUser(response.data.data);
-      setDetailVisible(true);
-    } catch (error) {
-      message.error("获取用户详情失败");
+  const handleGenerateActivation = async (user) => {
+    if (user.activation_code) {
+      Modal.info({
+        title: '用户已有激活码',
+        content: `该用户已绑定激活码：${user.activation_code}`,
+      });
+      return;
     }
+
+    Modal.confirm({
+      title: '生成并绑定激活码',
+      content: `确认为用户 "${user.nickname || '未设置'}" (ID: ${user.user_id}) 生成并绑定激活码吗？`,
+      okText: '确认生成',
+      cancelText: '取消',
+      onOk: async () => {
+        setGenerateLoading(prev => ({ ...prev, [user.id]: true }));
+        try {
+          const response = await axios.post(`/api/user/${user.id}/generate-activation`);
+          
+          const { activation_code, user_nickname } = response.data.data;
+          
+          message.success(`激活码生成成功：${activation_code}`);
+          
+          // 显示生成结果
+          Modal.success({
+            title: '激活码生成成功',
+            content: (
+              <div>
+                <p><strong>用户：</strong>{user_nickname}</p>
+                <p><strong>激活码：</strong><span style={{ color: '#1890ff', fontFamily: 'monospace', fontSize: '16px' }}>{activation_code}</span></p>
+                <p style={{ color: '#666', fontSize: '12px' }}>请将此激活码提供给用户</p>
+              </div>
+            ),
+          });
+          
+          // 刷新用户列表
+          fetchUsers();
+        } catch (error) {
+          const errorMsg = error.response?.data?.message || '生成激活码失败';
+          message.error(errorMsg);
+          
+          if (error.response?.data?.data?.existing_code) {
+            Modal.info({
+              title: '用户已有激活码',
+              content: `该用户已绑定激活码：${error.response.data.data.existing_code}`,
+            });
+          }
+        } finally {
+          setGenerateLoading(prev => ({ ...prev, [user.id]: false }));
+        }
+      }
+    });
   };
 
   const columns = [
@@ -110,18 +151,31 @@ const Users = () => {
     },
     {
       title: "操作",
-      width: 120,
+      width: 160,
       fixed: "right",
       render: (_, record) => (
         <Space>
-          <Button
-            type="link"
-            size="small"
-            icon={<EyeOutlined />}
-            onClick={() => handleViewDetail(record)}
-          >
-            详情
-          </Button>
+          {record.activation_code ? (
+            <Button
+              type="link"
+              size="small"
+              icon={<KeyOutlined />}
+              disabled
+              style={{ color: '#52c41a' }}
+            >
+              已有激活码
+            </Button>
+          ) : (
+            <Button
+              type="primary"
+              size="small"
+              icon={<KeyOutlined />}
+              loading={generateLoading[record.id]}
+              onClick={() => handleGenerateActivation(record)}
+            >
+              生成激活码
+            </Button>
+          )}
         </Space>
       ),
     },

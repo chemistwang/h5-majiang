@@ -1,16 +1,98 @@
 const Router = require("koa-router");
-const { adminAuth } = require("../middleware/auth");
+const { auth, adminAuth } = require("../middleware/auth");
 const pool = require("../../config/database");
 
 const router = new Router();
 
-// 获取当前用户信息
-router.get("/profile", adminAuth, async (ctx) => {
-  ctx.body = {
-    code: 200,
-    message: "获取用户信息成功",
-    data: ctx.user,
-  };
+// 激活码生成工具函数
+function generateActivationCode() {
+  // 游戏风格激活码：3组4位字符，用连字符分隔，如：MJ6K-8X9C-7P2A
+  // 字符集：去除易混淆字符（0,O,1,I,L），使用数字和大写字母
+  const chars = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  const segments = [];
+  
+  for (let i = 0; i < 3; i++) {
+    let segment = '';
+    for (let j = 0; j < 4; j++) {
+      segment += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    segments.push(segment);
+  }
+  
+  return segments.join('-');
+}
+
+// 验证激活码是否已存在
+async function isActivationCodeExists(code) {
+  const result = await pool.query(
+    "SELECT id FROM users WHERE activation_code = $1",
+    [code]
+  );
+  return result.rows.length > 0;
+}
+
+// 生成唯一激活码
+async function generateUniqueActivationCode() {
+  let code;
+  let attempts = 0;
+  const maxAttempts = 10;
+  
+  do {
+    code = generateActivationCode();
+    attempts++;
+    
+    if (attempts >= maxAttempts) {
+      throw new Error('生成激活码失败，请重试');
+    }
+  } while (await isActivationCodeExists(code));
+  
+  return code;
+}
+
+// 获取当前用户信息 (普通用户可访问)
+router.get("/profile", auth, async (ctx) => {
+  try {
+    // 查询用户完整信息，包括激活码
+    const result = await pool.query(
+      `SELECT 
+        id,
+        user_id,
+        openid,
+        nickname,
+        avatar_url,
+        sound_enabled,
+        activation_code,
+        created_at,
+        updated_at
+      FROM users 
+      WHERE id = $1`,
+      [ctx.user.id]
+    );
+
+    if (result.rows.length === 0) {
+      ctx.status = 404;
+      ctx.body = {
+        code: 404,
+        message: "用户不存在",
+        data: null,
+      };
+      return;
+    }
+
+    ctx.body = {
+      code: 200,
+      message: "获取用户信息成功",
+      data: result.rows[0],
+    };
+  } catch (error) {
+    console.error("获取用户信息错误:", error);
+    ctx.status = 500;
+    ctx.body = {
+      code: 500,
+      message: "获取用户信息失败",
+      data: null,
+    };
+  }
 });
 
 // 获取所有用户信息列表
@@ -130,8 +212,8 @@ router.get("/:userId", adminAuth, async (ctx) => {
   }
 });
 
-// 更新用户信息
-router.put("/profile", adminAuth, async (ctx) => {
+// 更新用户信息 (普通用户可访问)
+router.put("/profile", auth, async (ctx) => {
   const { nickname, avatar_url } = ctx.request.body;
   const userId = ctx.user.id;
 
@@ -162,8 +244,8 @@ router.put("/profile", adminAuth, async (ctx) => {
   }
 });
 
-// 绑定激活码
-router.post("/activation", adminAuth, async (ctx) => {
+// 绑定激活码 (普通用户可访问)
+router.post("/activation", auth, async (ctx) => {
   const { activation_code } = ctx.request.body;
   const userId = ctx.user.id;
 
@@ -211,6 +293,75 @@ router.post("/activation", adminAuth, async (ctx) => {
     ctx.body = {
       code: 500,
       message: "激活码绑定失败",
+      data: null,
+    };
+  }
+});
+
+// 为指定用户生成并绑定激活码 (管理员功能)
+router.post("/:userId/generate-activation", adminAuth, async (ctx) => {
+  const { userId } = ctx.params;
+
+  try {
+    // 检查用户是否存在
+    const userCheck = await pool.query("SELECT id, activation_code, nickname FROM users WHERE id = $1", [userId]);
+    
+    if (userCheck.rows.length === 0) {
+      ctx.status = 404;
+      ctx.body = {
+        code: 404,
+        message: "用户不存在",
+        data: null,
+      };
+      return;
+    }
+
+    const user = userCheck.rows[0];
+    
+    // 检查用户是否已有激活码
+    if (user.activation_code) {
+      ctx.status = 400;
+      ctx.body = {
+        code: 400,
+        message: `用户已绑定激活码：${user.activation_code}`,
+        data: {
+          existing_code: user.activation_code
+        },
+      };
+      return;
+    }
+
+    // 生成唯一激活码
+    const activationCode = await generateUniqueActivationCode();
+    
+    // 更新用户激活码
+    const result = await pool.query(
+      `UPDATE users 
+       SET activation_code = $1, updated_at = CURRENT_TIMESTAMP 
+       WHERE id = $2 
+       RETURNING id, user_id, nickname, activation_code, updated_at`,
+      [activationCode, userId]
+    );
+
+    console.log(`✅ 为用户 ${user.nickname || '未设置'} (ID: ${userId}) 生成激活码: ${activationCode}`);
+
+    ctx.body = {
+      code: 200,
+      message: "激活码生成并绑定成功",
+      data: {
+        user_id: result.rows[0].id,
+        user_nickname: result.rows[0].nickname || '未设置',
+        activation_code: result.rows[0].activation_code,
+        updated_at: result.rows[0].updated_at
+      },
+    };
+
+  } catch (error) {
+    console.error("生成激活码错误:", error);
+    ctx.status = 500;
+    ctx.body = {
+      code: 500,
+      message: error.message || "生成激活码失败",
       data: null,
     };
   }
