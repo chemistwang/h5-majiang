@@ -12,7 +12,8 @@ App({
     userInfo: null,
     isLoggedIn: false,
     soundEnabled: true,
-    baseUrl: "http://localhost:3000/api",
+    // baseUrl: "http://localhost:3000/api",
+    baseUrl: "http://106.15.52.144/api",
   },
 
   // 自动微信登录
