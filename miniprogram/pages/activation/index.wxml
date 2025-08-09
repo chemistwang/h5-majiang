@@ -21,20 +21,7 @@
       </view>
     </view>
   </view>
-  
-  <!-- 绑定激活码部分 -->
-  <view class="bind-section" wx:if="{{isLoggedIn && !userInfo.activation_code}}">
-    <t-button 
-      theme="primary" 
-      size="large" 
-      block
-      bindtap="onBindActivationCode"
-      class="bind-button"
-    >
-      绑定激活码
-    </t-button>
-  </view>
-  
+    
   <!-- 联系我们部分 -->
   <view class="contact-section">
     <view class="contact-item" bindtap="onContactUs">
