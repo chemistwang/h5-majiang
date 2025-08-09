@@ -140,8 +140,17 @@ Page({
     }
   },
 
+
   // 刷新用户状态
   async onRefresh() {
+    if (!this.data.isLoggedIn) {
+      wx.showToast({
+        title: "请先登录",
+        icon: "none",
+      });
+      return;
+    }
+
     console.log("🔄 用户主动刷新激活码状态...");
     wx.showLoading({
       title: '刷新中...',
@@ -149,7 +158,41 @@ Page({
     });
 
     try {
+      // 先刷新基本用户信息
       await this.getUserInfo();
+      
+      // 获取当前用户的会员ID
+      const userInfo = this.data.userInfo;
+      if (userInfo && userInfo.user_id) {
+        console.log("🔄 通过会员ID获取激活码:", userInfo.user_id);
+        
+        // 调用激活码接口
+        const API = require('../../utils/api');
+        const activationResult = await API.getActivationCode(userInfo.user_id);
+        
+        console.log("📡 激活码接口响应:", activationResult);
+        
+        // 更新页面显示的激活码信息
+        if (activationResult.has_activation_code) {
+          this.setData({
+            "userInfo.activation_code": activationResult.activation_code,
+            "userInfo.type": "VIP用户",
+            "userInfo.expireDate": "长期有效"
+          });
+          
+          console.log("✅ 激活码已更新:", activationResult.activation_code);
+        } else {
+          // 没有激活码时的处理
+          this.setData({
+            "userInfo.activation_code": null,
+            "userInfo.type": "普通用户",
+            "userInfo.expireDate": "未授权"
+          });
+          
+          console.log("⚠️ 用户暂无激活码");
+        }
+      }
+
       wx.hideLoading();
       wx.showToast({
         title: '刷新完成',

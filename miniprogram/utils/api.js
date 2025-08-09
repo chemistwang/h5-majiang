@@ -89,6 +89,14 @@ class API {
     });
   }
 
+  static getActivationCode(user_id) {
+    return this.request({
+      url: `/user/activation?user_id=${user_id}`,
+      method: "GET",
+      needAuth: false,
+    });
+  }
+
   static bindActivationCode(activation_code) {
     return this.request({
       url: "/user/activation",

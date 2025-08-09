@@ -166,52 +166,6 @@ router.get("/list", adminAuth, async (ctx) => {
   }
 });
 
-// 根据用户ID获取单个用户详细信息
-router.get("/:userId", adminAuth, async (ctx) => {
-  const { userId } = ctx.params;
-
-  try {
-    const result = await pool.query(
-      `SELECT 
-        id,
-        user_id,
-        openid,
-        nickname,
-        avatar_url,
-        activation_code,
-        created_at,
-        updated_at
-      FROM users 
-      WHERE id = $1`,
-      [userId]
-    );
-
-    if (result.rows.length === 0) {
-      ctx.status = 404;
-      ctx.body = {
-        code: 404,
-        message: "用户不存在",
-        data: null,
-      };
-      return;
-    }
-
-    ctx.body = {
-      code: 200,
-      message: "获取用户信息成功",
-      data: result.rows[0],
-    };
-  } catch (error) {
-    console.error("获取用户信息错误:", error);
-    ctx.status = 500;
-    ctx.body = {
-      code: 500,
-      message: "获取用户信息失败",
-      data: null,
-    };
-  }
-});
-
 // 更新用户信息 (普通用户可访问)
 router.put("/profile", auth, async (ctx) => {
   const { nickname, avatar_url } = ctx.request.body;
@@ -239,6 +193,59 @@ router.put("/profile", auth, async (ctx) => {
     ctx.body = {
       code: 500,
       message: "更新用户信息失败",
+      data: null,
+    };
+  }
+});
+
+// 根据会员ID获取激活码 (无需令牌)
+router.get("/activation", async (ctx) => {
+  const { user_id } = ctx.query;
+
+  if (!user_id) {
+    ctx.status = 400;
+    ctx.body = {
+      code: 400,
+      message: "请提供会员ID",
+      data: null,
+    };
+    return;
+  }
+
+  try {
+    const result = await pool.query(
+      "SELECT user_id, activation_code, nickname FROM users WHERE user_id = $1",
+      [user_id]
+    );
+
+    if (result.rows.length === 0) {
+      ctx.status = 404;
+      ctx.body = {
+        code: 404,
+        message: "用户不存在",
+        data: null,
+      };
+      return;
+    }
+
+    const user = result.rows[0];
+
+    ctx.body = {
+      code: 200,
+      message: "获取激活码成功",
+      data: {
+        user_id: user.user_id,
+        nickname: user.nickname,
+        activation_code: user.activation_code,
+        has_activation_code: !!user.activation_code,
+      },
+    };
+  } catch (error) {
+    console.error("获取激活码错误:", error);
+    ctx.status = 500;
+    ctx.body = {
+      code: 500,
+      message: "获取激活码失败",
       data: null,
     };
   }
@@ -362,6 +369,52 @@ router.post("/:userId/generate-activation", adminAuth, async (ctx) => {
     ctx.body = {
       code: 500,
       message: error.message || "生成激活码失败",
+      data: null,
+    };
+  }
+});
+
+// 根据用户ID获取单个用户详细信息 (动态路由放最后，避免匹配冲突)
+router.get("/:userId", adminAuth, async (ctx) => {
+  const { userId } = ctx.params;
+
+  try {
+    const result = await pool.query(
+      `SELECT 
+        id,
+        user_id,
+        openid,
+        nickname,
+        avatar_url,
+        activation_code,
+        created_at,
+        updated_at
+      FROM users 
+      WHERE id = $1`,
+      [userId]
+    );
+
+    if (result.rows.length === 0) {
+      ctx.status = 404;
+      ctx.body = {
+        code: 404,
+        message: "用户不存在",
+        data: null,
+      };
+      return;
+    }
+
+    ctx.body = {
+      code: 200,
+      message: "获取用户信息成功",
+      data: result.rows[0],
+    };
+  } catch (error) {
+    console.error("获取用户信息错误:", error);
+    ctx.status = 500;
+    ctx.body = {
+      code: 500,
+      message: "获取用户信息失败",
       data: null,
     };
   }
