@@ -130,7 +130,7 @@
 .empty-message {
   display: block;
   font-size: 28rpx;
-  color: #666;
+  color: #fff;
   margin-bottom: 30rpx;
 }
 
