@@ -169,6 +169,7 @@ const Questions = () => {
     form.resetFields();
     setPreviewImages({
       question_image_url: "",
+      audio_url: null,
     });
     setModalVisible(true);
   };
@@ -181,12 +182,24 @@ const Questions = () => {
       level_id: record.level_id,
     });
 
-    // 设置预览图片（使用完整URL路径）
-    setPreviewImages({
+    // 设置预览图片和音频（使用完整URL路径）
+    const previews = {
       question_image_url: record.question_image_url
         ? `/api/uploads/${record.question_image_url}`
         : "",
-    });
+    };
+    
+    // 如果有音频文件，添加音频预览信息
+    if (record.audio_url) {
+      previews.audio_url = {
+        type: 'audio',
+        url: `/api/uploads/${record.audio_url}`,
+        filename: record.audio_url,
+        name: record.audio_url
+      };
+    }
+    
+    setPreviewImages(previews);
     setModalVisible(true);
   };
 
@@ -227,15 +240,33 @@ const Questions = () => {
         ?.replace(/"/g, "")}`,
     },
     beforeUpload: (file) => {
-      const isImage = file.type.startsWith("image/");
-      if (!isImage) {
-        message.error("只能上传图片文件");
+      if (fieldName === 'audio_url') {
+        // 音频文件验证
+        const supportedAudioTypes = [
+          'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/mp4', 'audio/aac', 
+          'audio/ogg', 'audio/flac', 'audio/x-m4a', 'audio/x-ms-wma'
+        ];
+        const isAudio = file.type.startsWith("audio/") || supportedAudioTypes.includes(file.type);
+        if (!isAudio) {
+          message.error("只能上传音频文件（支持 MP3、WAV、AAC、OGG、FLAC、M4A、WMA 等格式）");
+        }
+        const isLt10M = file.size / 1024 / 1024 < 10;
+        if (!isLt10M) {
+          message.error("音频文件大小不能超过10MB");
+        }
+        return isAudio && isLt10M;
+      } else {
+        // 图片文件验证
+        const isImage = file.type.startsWith("image/");
+        if (!isImage) {
+          message.error("只能上传图片文件");
+        }
+        const isLt5M = file.size / 1024 / 1024 < 5;
+        if (!isLt5M) {
+          message.error("图片大小不能超过5MB");
+        }
+        return isImage && isLt5M;
       }
-      const isLt5M = file.size / 1024 / 1024 < 5;
-      if (!isLt5M) {
-        message.error("图片大小不能超过5MB");
-      }
-      return isImage && isLt5M;
     },
     onChange: (info) => {
       if (info.file.status === "done") {
@@ -245,11 +276,25 @@ const Questions = () => {
           form.setFieldsValue({
             [fieldName]: response.data.filename,
           });
-          // 更新预览图片
-          setPreviewImages((prev) => ({
-            ...prev,
-            [fieldName]: response.data.url,
-          }));
+          // 更新预览（图片）或音频信息
+          if (fieldName === 'audio_url') {
+            // 对于音频文件，我们存储文件信息用于显示
+            setPreviewImages((prev) => ({
+              ...prev,
+              [fieldName]: {
+                type: 'audio',
+                url: response.data.url,
+                filename: response.data.filename,
+                name: info.file.name
+              },
+            }));
+          } else {
+            // 对于图片文件，存储预览URL
+            setPreviewImages((prev) => ({
+              ...prev,
+              [fieldName]: response.data.url,
+            }));
+          }
           message.success(`${info.file.name} 上传成功`);
         } else {
           message.error(response.message || "上传失败");
@@ -602,6 +647,20 @@ const Questions = () => {
             <Upload {...createUploadProps("audio_url")}>
               <Button icon={<UploadOutlined />}>上传音频文件</Button>
             </Upload>
+            {previewImages.audio_url && previewImages.audio_url.type === 'audio' && (
+              <div style={{ marginTop: 8, padding: 8, border: '1px solid #d9d9d9', borderRadius: 4, backgroundColor: '#fafafa' }}>
+                <div style={{ marginBottom: 4, fontSize: 12, color: '#666' }}>
+                  已上传：{previewImages.audio_url.name}
+                </div>
+                <audio 
+                  controls 
+                  style={{ width: '100%', height: 32 }}
+                  src={previewImages.audio_url.url}
+                >
+                  您的浏览器不支持音频播放
+                </audio>
+              </div>
+            )}
           </Form.Item>
           <Form.Item>
             <Space>

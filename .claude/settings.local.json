@@ -11,7 +11,8 @@
       "Bash(curl:*)",
       "Bash(sed:*)",
       "Bash(rm:*)",
-      "Bash(grep:*)"
+      "Bash(grep:*)",
+      "Bash(find:*)"
     ],
     "deny": []
   }
