@@ -178,7 +178,7 @@ const Questions = () => {
     setEditingQuestion(record);
     form.setFieldsValue({
       ...record,
-      category_id: record.category_id?.toString(),
+      category_id: record.category_id, // 保持数字类型，与Select.Option的value类型一致
       level_id: record.level_id,
     });
 
