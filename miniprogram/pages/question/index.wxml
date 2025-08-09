@@ -55,7 +55,15 @@
     
     <!-- 语音播报按钮 -->
     <view class="audio-section">
-      <button class="audio-btn" bind:tap="onPlayAudio">语音播报</button>
+      <button 
+        class="audio-btn {{audioUrl ? (audioPlaying ? 'playing' : '') : 'disabled'}}" 
+        bind:tap="onPlayAudio"
+        disabled="{{!audioUrl}}"
+      >
+        <text wx:if="{{!audioUrl}}">🔇 暂无音频</text>
+        <text wx:elif="{{audioPlaying}}">⏹️ 停止播放</text>
+        <text wx:else>🔊 语音播报</text>
+      </button>
     </view>
     
     <!-- 题目答案 -->

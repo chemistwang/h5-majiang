@@ -1,4 +1,5 @@
 const API = require("../../utils/api");
+const audioManager = require("../../utils/audio");
 
 // 麻将图标列表
 const majongIcons = [
@@ -64,6 +65,8 @@ Page({
     correctAnswer: "A",
     answerExplanation: "",
     answerImage: "",
+    audioUrl: "", // 存储解答音频的URL
+    audioPlaying: false, // 音频播放状态
     showQuestionPicker: false,
     loading: false,
   },
@@ -155,9 +158,11 @@ Page({
           selectedAnswer: "",
           answered: false,
           answerExplanation: questionData.explanation || "",
-          answerImage: questionData.audio_url
+          answerImage: "", // 保持为空，用于答案图片
+          audioUrl: questionData.audio_url
             ? `${baseUrl}/api/uploads/${questionData.audio_url}`
             : "",
+          audioPlaying: false, // 重置音频播放状态
           loading: false,
         });
       } else {
@@ -348,16 +353,55 @@ Page({
   },
 
   onPlayAudio() {
-    // 播放题目相关的音频
-    if (this.data.questionData.audio_url) {
-      wx.playBackgroundAudio({
-        dataUrl: this.data.questionData.audio_url,
-        title: "题目解答音频",
-      });
+    console.log("🔊 点击语音播报按钮");
+    
+    // 检查是否有音频URL
+    if (this.data.audioUrl) {
+      if (this.data.audioPlaying) {
+        // 如果正在播放，则停止播放
+        console.log("⏹️ 停止音频播放");
+        audioManager.stopBackgroundAudio();
+        this.setData({ audioPlaying: false });
+        
+        wx.showToast({
+          title: "音频播放已停止",
+          icon: "success",
+          duration: 1500
+        });
+      } else {
+        // 开始播放音频
+        console.log("🎵 开始播放音频:", this.data.audioUrl);
+        
+        // 设置播放状态
+        this.setData({ audioPlaying: true });
+        
+        // 使用音频管理器播放解答音频
+        audioManager.playExplanation(this.data.audioUrl, "题目解答音频");
+        
+        // 监听音频播放结束
+        const backgroundAudioManager = wx.getBackgroundAudioManager();
+        backgroundAudioManager.onEnded(() => {
+          console.log("🎵 音频播放结束");
+          this.setData({ audioPlaying: false });
+        });
+        
+        backgroundAudioManager.onError(() => {
+          console.log("❌ 音频播放出错");
+          this.setData({ audioPlaying: false });
+        });
+        
+        wx.showToast({
+          title: "开始播放音频",
+          icon: "success",
+          duration: 1500
+        });
+      }
     } else {
+      console.log("⚠️ 当前题目暂无音频");
       wx.showToast({
-        title: "暂无音频",
+        title: "当前题目暂无音频",
         icon: "none",
+        duration: 2000
       });
     }
   },
@@ -456,5 +500,23 @@ Page({
   onShow() {
     // 记录答题开始时间
     this.answerStartTime = Date.now();
+  },
+
+  onHide() {
+    // 页面隐藏时停止音频播放
+    console.log("📱 页面隐藏，停止音频播放");
+    if (this.data.audioPlaying) {
+      audioManager.stopBackgroundAudio();
+      this.setData({ audioPlaying: false });
+    }
+  },
+
+  onUnload() {
+    // 页面卸载时停止音频播放
+    console.log("📱 页面卸载，停止音频播放");
+    if (this.data.audioPlaying) {
+      audioManager.stopBackgroundAudio();
+      this.setData({ audioPlaying: false });
+    }
   },
 });

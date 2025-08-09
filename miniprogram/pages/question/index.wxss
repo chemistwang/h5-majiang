@@ -152,6 +152,28 @@
   font-size: 28rpx;
 }
 
+.audio-btn.disabled {
+  background: #cccccc !important;
+  color: #999999 !important;
+}
+
+.audio-btn.playing {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%) !important;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .explanation-section {
   margin-bottom: 30rpx;
 }
