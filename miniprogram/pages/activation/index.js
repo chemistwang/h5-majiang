@@ -14,15 +14,71 @@ Page({
   },
 
   onLoad() {
-    this.getUserInfo();
+    this.loadUserInfoAndActivation();
   },
 
   onShow() {
     wx.setNavigationBarTitle({
       title: "激活码",
     });
-    // 每次显示页面时刷新用户信息
-    this.getUserInfo();
+    // 每次显示页面时刷新用户信息和激活码
+    this.loadUserInfoAndActivation();
+  },
+
+  // 加载用户信息和激活码
+  async loadUserInfoAndActivation() {
+    try {
+      // 先获取基本用户信息
+      await this.getUserInfo();
+      
+      // 如果用户已登录，自动获取激活码
+      if (this.data.isLoggedIn && this.data.userInfo && this.data.userInfo.user_id) {
+        await this.fetchActivationCode();
+      }
+    } catch (error) {
+      console.error("加载用户信息和激活码失败:", error);
+    }
+  },
+
+  // 获取激活码的独立方法
+  async fetchActivationCode() {
+    const userInfo = this.data.userInfo;
+    if (!userInfo || !userInfo.user_id) {
+      console.log("⚠️ 无法获取激活码：用户信息不完整");
+      return;
+    }
+
+    try {
+      console.log("🔄 自动获取激活码:", userInfo.user_id);
+      
+      const API = require('../../utils/api');
+      const activationResult = await API.getActivationCode(userInfo.user_id);
+      
+      console.log("📡 激活码接口响应:", activationResult);
+      
+      // 更新页面显示的激活码信息
+      if (activationResult.has_activation_code) {
+        this.setData({
+          "userInfo.activation_code": activationResult.activation_code,
+          "userInfo.type": "VIP用户",
+          "userInfo.expireDate": "长期有效"
+        });
+        
+        console.log("✅ 激活码已更新:", activationResult.activation_code);
+      } else {
+        // 没有激活码时的处理
+        this.setData({
+          "userInfo.activation_code": null,
+          "userInfo.type": "普通用户",
+          "userInfo.expireDate": "未授权"
+        });
+        
+        console.log("⚠️ 用户暂无激活码");
+      }
+    } catch (error) {
+      console.error("获取激活码失败:", error);
+      // 静默处理错误，不显示错误提示，保持用户体验流畅
+    }
   },
 
   async getUserInfo() {
@@ -158,41 +214,8 @@ Page({
     });
 
     try {
-      // 先刷新基本用户信息
-      await this.getUserInfo();
+      await this.loadUserInfoAndActivation();
       
-      // 获取当前用户的会员ID
-      const userInfo = this.data.userInfo;
-      if (userInfo && userInfo.user_id) {
-        console.log("🔄 通过会员ID获取激活码:", userInfo.user_id);
-        
-        // 调用激活码接口
-        const API = require('../../utils/api');
-        const activationResult = await API.getActivationCode(userInfo.user_id);
-        
-        console.log("📡 激活码接口响应:", activationResult);
-        
-        // 更新页面显示的激活码信息
-        if (activationResult.has_activation_code) {
-          this.setData({
-            "userInfo.activation_code": activationResult.activation_code,
-            "userInfo.type": "VIP用户",
-            "userInfo.expireDate": "长期有效"
-          });
-          
-          console.log("✅ 激活码已更新:", activationResult.activation_code);
-        } else {
-          // 没有激活码时的处理
-          this.setData({
-            "userInfo.activation_code": null,
-            "userInfo.type": "普通用户",
-            "userInfo.expireDate": "未授权"
-          });
-          
-          console.log("⚠️ 用户暂无激活码");
-        }
-      }
-
       wx.hideLoading();
       wx.showToast({
         title: '刷新完成',
