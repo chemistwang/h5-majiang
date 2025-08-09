@@ -41,11 +41,9 @@ router.get("/", async (ctx) => {
     const query = `
       SELECT 
         q.*,
-        c.name as category_name,
-        l.name as level_name
+        c.name as category_name
       FROM questions q
       LEFT JOIN categories c ON q.category_id = c.id
-      LEFT JOIN levels l ON q.level_id = l.id
       ${whereClause}
       ORDER BY q.category_id, q.level_id, q.id
       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
@@ -381,11 +379,9 @@ router.get("/:id", adminAuth, async (ctx) => {
     const result = await pool.query(
       `SELECT 
         q.*,
-        c.name as category_name,
-        l.name as level_name
+        c.name as category_name
       FROM questions q
       LEFT JOIN categories c ON q.category_id = c.id
-      LEFT JOIN levels l ON q.level_id = l.id
       WHERE q.id = $1`,
       [id]
     );
