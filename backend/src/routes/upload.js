@@ -52,7 +52,7 @@ const upload = multer({
   },
   fileFilter: function (req, file, cb) {
     // 允许的文件类型（图片和音频）
-    const allowedTypes = /jpeg|jpg|png|gif|mp3|wav|mp4|aac|ogg|flac|m4a|wma/;
+    const allowedTypes = /jpeg|jpg|png|gif|mp3|wav|mp4|aac|ogg|flac|m4a|wma|webm/;
     const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
     
     // 支持的MIME类型
@@ -61,7 +61,7 @@ const upload = multer({
       'image/jpeg', 'image/jpg', 'image/png', 'image/gif',
       // 音频类型
       'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/mp4', 'audio/aac', 
-      'audio/ogg', 'audio/flac', 'audio/x-m4a', 'audio/x-ms-wma'
+      'audio/ogg', 'audio/flac', 'audio/x-m4a', 'audio/x-ms-wma', 'audio/webm'
     ];
     const mimetype = allowedMimeTypes.includes(file.mimetype) || file.mimetype.startsWith('audio/');
 

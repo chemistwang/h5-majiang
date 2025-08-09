@@ -234,6 +234,9 @@ const Questions = () => {
   const createUploadProps = (fieldName) => ({
     name: "file",
     action: "/api/upload/single",
+    accept: fieldName === 'audio_url' 
+      ? 'audio/*,.mp3,.wav,.mp4,.aac,.ogg,.flac,.m4a,.wma,.webm' 
+      : 'image/*,.jpg,.jpeg,.png,.gif',
     headers: {
       authorization: `Bearer ${localStorage
         .getItem("auth-storage")
@@ -244,11 +247,11 @@ const Questions = () => {
         // 音频文件验证
         const supportedAudioTypes = [
           'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/mp4', 'audio/aac', 
-          'audio/ogg', 'audio/flac', 'audio/x-m4a', 'audio/x-ms-wma'
+          'audio/ogg', 'audio/flac', 'audio/x-m4a', 'audio/x-ms-wma', 'audio/webm'
         ];
         const isAudio = file.type.startsWith("audio/") || supportedAudioTypes.includes(file.type);
         if (!isAudio) {
-          message.error("只能上传音频文件（支持 MP3、WAV、AAC、OGG、FLAC、M4A、WMA 等格式）");
+          message.error("只能上传音频文件（支持 MP3、WAV、AAC、OGG、FLAC、M4A、WMA、WebM 等格式）");
         }
         const isLt10M = file.size / 1024 / 1024 < 10;
         if (!isLt10M) {
@@ -647,6 +650,9 @@ const Questions = () => {
             <Upload {...createUploadProps("audio_url")}>
               <Button icon={<UploadOutlined />}>上传音频文件</Button>
             </Upload>
+            <div style={{ fontSize: 12, color: '#999', marginTop: 4 }}>
+              支持格式：MP3、WAV、AAC、OGG、FLAC、M4A、WMA、WebM，最大10MB
+            </div>
             {previewImages.audio_url && previewImages.audio_url.type === 'audio' && (
               <div style={{ marginTop: 8, padding: 8, border: '1px solid #d9d9d9', borderRadius: 4, backgroundColor: '#fafafa' }}>
                 <div style={{ marginBottom: 4, fontSize: 12, color: '#666' }}>
