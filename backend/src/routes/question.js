@@ -1,6 +1,48 @@
 const Router = require("koa-router");
 const { adminAuth } = require("../middleware/auth");
 const pool = require("../../config/database");
+const fs = require('fs');
+const path = require('path');
+
+// 将文件转换为base64的函数
+function fileToBase64(filePath) {
+  try {
+    if (!filePath || !fs.existsSync(filePath)) {
+      return null;
+    }
+    const fileData = fs.readFileSync(filePath);
+    const ext = path.extname(filePath).toLowerCase();
+    
+    // 根据文件扩展名设置MIME类型
+    let mimeType = 'application/octet-stream';
+    if (['.jpg', '.jpeg'].includes(ext)) {
+      mimeType = 'image/jpeg';
+    } else if (ext === '.png') {
+      mimeType = 'image/png';
+    } else if (ext === '.gif') {
+      mimeType = 'image/gif';
+    } else if (ext === '.mp3') {
+      mimeType = 'audio/mpeg';
+    } else if (ext === '.wav') {
+      mimeType = 'audio/wav';
+    } else if (ext === '.m4a') {
+      mimeType = 'audio/mp4';
+    }
+    
+    const base64Data = fileData.toString('base64');
+    return `data:${mimeType};base64,${base64Data}`;
+  } catch (error) {
+    console.error('文件转base64失败:', filePath, error);
+    return null;
+  }
+}
+
+// 获取上传文件的完整路径
+function getUploadFilePath(filename) {
+  if (!filename) return null;
+  // 上传文件存储在backend/uploads文件夹中
+  return path.join(__dirname, '../../uploads', filename);
+}
 
 const router = new Router();
 
@@ -60,7 +102,7 @@ router.get("/", async (ctx) => {
     params.push(limit, offset);
     const result = await pool.query(query, params);
 
-    // 如果是管理后台调用，直接返回完整数据
+    // 如果是管理后台调用，直接返回完整数据（不转base64）
     if (isAdminCall) {
       const questionsWithAnswerImage = result.rows.map((question) => {
         let correct_answer_image = "";
@@ -158,11 +200,31 @@ router.get("/", async (ctx) => {
             break;
         }
 
+        // 转换图片和音频为base64
+        const questionImagePath = question.question_image_url ? getUploadFilePath(question.question_image_url) : null;
+        const audioPath = question.audio_url ? getUploadFilePath(question.audio_url) : null;
+        
+        console.log('文件路径调试:', {
+          question_id: question.id,
+          original_image_url: question.question_image_url,
+          original_audio_url: question.audio_url,
+          resolved_image_path: questionImagePath,
+          resolved_audio_path: audioPath,
+          image_exists: questionImagePath ? require('fs').existsSync(questionImagePath) : false,
+          audio_exists: audioPath ? require('fs').existsSync(audioPath) : false
+        });
+        
+        const questionImageBase64 = questionImagePath ? fileToBase64(questionImagePath) : null;
+        const audioBase64 = audioPath ? fileToBase64(audioPath) : null;
+
         return {
           ...question,
           correct_answer_image,
           is_locked: false,
           question_position: questionPosition,
+          // 替换为base64数据
+          question_image_url: questionImageBase64,
+          audio_url: audioBase64,
         };
       }
     });

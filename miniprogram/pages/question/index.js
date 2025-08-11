@@ -119,14 +119,10 @@ Page({
       const questionData = app.globalData.currentQuestionData;
 
       if (questionData) {
-        const baseUrl = app.globalData.baseUrl.replace("/api", "");
-
-        // 转换数据格式为页面所需格式，题目图片使用接口返回的数据，选项图片使用本地assets资源
+        // 转换数据格式为页面所需格式，直接使用后端返回的base64数据
         const formattedQuestionData = {
           title: `第${currentLevelId}题`,
-          image: questionData.question_image_url
-            ? `${baseUrl}/api/uploads/${questionData.question_image_url}`
-            : this.getRandomMajongIcon(),
+          image: questionData.question_image_url || this.getRandomMajongIcon(),
           prompt: "这手牌，应该打哪一张？",
           options: [
             {
@@ -159,10 +155,8 @@ Page({
           answered: false,
           answerExplanation: questionData.explanation || "",
           answerImage: "", // 保持为空，用于答案图片
-          audioUrl: questionData.audio_url
-            ? `${baseUrl}/api/uploads/${questionData.audio_url}`
-            : "",
-          audioPlaying: false, // 重置音频播放状态
+          audioUrl: questionData.audio_url || "",
+          audioPlaying: false,
           loading: false,
         });
       } else {
@@ -464,14 +458,9 @@ Page({
 
   // 从数据加载具体题目内容
   loadQuestionFromData(questionData) {
-    const app = getApp();
-    const baseUrl = app.globalData.baseUrl.replace("/api", "");
-
     const formattedQuestionData = {
       title: `第${this.data.currentQuestionIndex + 1}题`,
-      image: questionData.question_image_url
-        ? `${baseUrl}/api/uploads/${questionData.question_image_url}`
-        : this.getRandomMajongIcon(),
+      image: questionData.question_image_url || this.getRandomMajongIcon(),
       prompt: "这手牌，应该打哪一张？",
       options: [
         {
@@ -506,9 +495,7 @@ Page({
       answerImage: questionData.correct_answer_image
         ? this.getMajongIconPath(questionData.correct_answer_image)
         : "",
-      audioUrl: questionData.audio_url
-        ? `${baseUrl}/api/uploads/${questionData.audio_url}`
-        : "",
+      audioUrl: questionData.audio_url || "",
     });
   },
 
