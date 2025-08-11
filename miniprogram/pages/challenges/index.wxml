@@ -30,12 +30,14 @@
         data-index="{{index}}"
       >
         <view class="card-left question-image" style="background-image: url({{item.image}});">
-          <!-- 锁定图标 -->
-          <view wx:if="{{item.is_locked}}" class="lock-icon">🔒</view>
         </view>
         <view class="card-right">
           <text class="level-id">第{{item.level_id}}题</text>
           <text wx:if="{{item.is_locked}}" class="lock-text">需要激活码</text>
+        </view>
+        <!-- 锁定图标覆盖层 -->
+        <view wx:if="{{item.is_locked}}" class="lock-icon">
+          <image src="/assets/icons/lock.png" mode="aspectFit" style="width: 60rpx; height: 60rpx;"></image>
         </view>
       </view>
     </view>
@@ -66,7 +68,9 @@
 <!-- 会员锁定遮罩层 -->
 <view wx:if="{{showLockOverlay}}" class="lock-overlay" bind:tap="onCloseLockOverlay">
   <view class="lock-content" catch:tap="">
-    <view class="lock-icon-large">🔒</view>
+    <view class="lock-icon-large">
+      <image src="/assets/icons/lock.png" mode="aspectFit" style="width: 60rpx; height: 60rpx;"></image>
+    </view>
     <view class="lock-title">题目已锁定</view>
     <view class="lock-desc">
       您已查看完免费题目（{{freeLimit}}题），\n继续学习需要激活码
