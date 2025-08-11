@@ -7,7 +7,7 @@ const uploadRoutes = require("./upload");
 const adminRoutes = require("./admin");
 
 const router = new Router({
-  prefix: "/v1",
+  prefix: "/api",
 });
 
 // 路由模块
