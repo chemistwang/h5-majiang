@@ -77,9 +77,8 @@ App({
         this.globalData.userInfo = loginData.user;
 
         console.log("🎉 自动登录成功！用户信息:", {
-          userId: loginData.user.id,
+          userId: loginData.user.user_id,
           nickname: loginData.user.nickname || "未设置",
-          userIdNumber: loginData.user.user_id,
         });
 
         // 打印完整登录数据到控制台

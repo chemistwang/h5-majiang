@@ -119,11 +119,12 @@ class API {
 
   // 题目相关API
   static getQuestions(options = {}) {
-    const { page = 1, limit = 10, category_id, search, user_openid } = options;
+    const { page = 1, limit = 10, category_id, search, user_id } = options;
+    console.log(options, "!!!klaskldkalskdlaklsoptions");
     return this.request({
       url: "/questions",
       method: "GET",
-      data: { page, limit, category_id, search, user_openid },
+      data: { page, limit, category_id, search, user_id },
       needAuth: false,
     });
   }

@@ -314,18 +314,21 @@ Page({
   },
 
   onQuestionSelect(e) {
-    const selectedQuestionIndex = parseInt(e.currentTarget.dataset.question) - 1;
+    const selectedQuestionIndex =
+      parseInt(e.currentTarget.dataset.question) - 1;
 
     if (
       this.data.allQuestions &&
       this.data.allQuestions[selectedQuestionIndex]
     ) {
-      const selectedQuestionData = this.data.allQuestions[selectedQuestionIndex];
+      const selectedQuestionData =
+        this.data.allQuestions[selectedQuestionIndex];
 
       // 更新页面数据
       this.setData({
         currentQuestionIndex: selectedQuestionIndex,
-        currentLevelId: selectedQuestionData.level_id || this.data.currentLevelId,
+        currentLevelId:
+          selectedQuestionData.level_id || this.data.currentLevelId,
         canGoPrev: selectedQuestionIndex > 0,
         canGoNext: selectedQuestionIndex < this.data.allQuestions.length - 1,
         showQuestionPicker: false,
@@ -351,7 +354,7 @@ Page({
 
   onPlayAudio() {
     console.log("🔊 点击语音播报按钮");
-    
+
     // 检查是否有音频URL
     if (this.data.audioUrl) {
       if (this.data.audioPlaying) {
@@ -359,38 +362,38 @@ Page({
         console.log("⏹️ 停止音频播放");
         audioManager.stopBackgroundAudio();
         this.setData({ audioPlaying: false });
-        
+
         wx.showToast({
           title: "音频播放已停止",
           icon: "success",
-          duration: 1500
+          duration: 1500,
         });
       } else {
         // 开始播放音频
         console.log("🎵 开始播放音频:", this.data.audioUrl);
-        
+
         // 设置播放状态
         this.setData({ audioPlaying: true });
-        
+
         // 使用音频管理器播放解答音频
         audioManager.playExplanation(this.data.audioUrl, "题目解答音频");
-        
+
         // 监听音频播放结束
         const backgroundAudioManager = wx.getBackgroundAudioManager();
         backgroundAudioManager.onEnded(() => {
           console.log("🎵 音频播放结束");
           this.setData({ audioPlaying: false });
         });
-        
+
         backgroundAudioManager.onError(() => {
           console.log("❌ 音频播放出错");
           this.setData({ audioPlaying: false });
         });
-        
+
         wx.showToast({
           title: "开始播放音频",
           icon: "success",
-          duration: 1500
+          duration: 1500,
         });
       }
     } else {
@@ -398,7 +401,7 @@ Page({
       wx.showToast({
         title: "当前题目暂无音频",
         icon: "none",
-        duration: 2000
+        duration: 2000,
       });
     }
   },
@@ -412,21 +415,25 @@ Page({
   // 从API加载题目数据
   async loadQuestionsFromAPI(categoryId) {
     this.setData({ loading: true });
-    
+
     try {
       // 获取用户openid用于会员检查
       const app = getApp();
-      const userOpenid = app.globalData.userInfo?.openid || '';
-      
-      const response = await API.getQuestions({ 
-        category_id: categoryId, 
+      console.log(
+        app.globalData.userInfo,
+        " app.globalData.userInfo===== app.globalData.userInfo"
+      );
+      const userId = app.globalData.userInfo?.userId || "";
+
+      const response = await API.getQuestions({
+        category_id: categoryId,
         limit: 100,
-        user_openid: userOpenid
+        user_id: userId,
       });
-      
+
       // 参考拆塔闯关的数据结构处理
       const questions = response.questions || [];
-      
+
       if (questions && questions.length > 0) {
         this.setData({
           allQuestions: questions,
@@ -435,7 +442,7 @@ Page({
           canGoPrev: false,
           canGoNext: questions.length > 1,
         });
-        
+
         // 加载第一题
         this.loadQuestionFromData(questions[0]);
       } else {
@@ -459,7 +466,7 @@ Page({
   loadQuestionFromData(questionData) {
     const app = getApp();
     const baseUrl = app.globalData.baseUrl.replace("/api", "");
-    
+
     const formattedQuestionData = {
       title: `第${this.data.currentQuestionIndex + 1}题`,
       image: questionData.question_image_url
@@ -527,5 +534,4 @@ Page({
       this.setData({ audioPlaying: false });
     }
   },
-
 });

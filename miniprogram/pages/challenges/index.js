@@ -2,10 +2,40 @@ const API = require("../../utils/api");
 
 // 麻将图标列表
 const majongIcons = [
-  '一万', '二万', '三万', '四万', '五万', '六万', '七万', '八万', '九万',
-  '一条', '二条', '三条', '四条', '五条', '六条', '七条', '八条', '九条',
-  '一饼', '二饼', '三饼', '四饼', '五饼', '六饼', '七饼', '八饼', '九饼',
-  '北', '白板', '南', '中', '发', '东', '西'
+  "一万",
+  "二万",
+  "三万",
+  "四万",
+  "五万",
+  "六万",
+  "七万",
+  "八万",
+  "九万",
+  "一条",
+  "二条",
+  "三条",
+  "四条",
+  "五条",
+  "六条",
+  "七条",
+  "八条",
+  "九条",
+  "一饼",
+  "二饼",
+  "三饼",
+  "四饼",
+  "五饼",
+  "六饼",
+  "七饼",
+  "八饼",
+  "九饼",
+  "北",
+  "白板",
+  "南",
+  "中",
+  "发",
+  "东",
+  "西",
 ];
 
 Page({
@@ -45,16 +75,67 @@ Page({
     this.setData({ loading: true });
 
     try {
-      // 获取用户openid用于会员检查
+      // 获取用户信息用于会员检查
       const app = getApp();
-      const userOpenid = app.globalData.userInfo?.openid || '';
-      
+      let userId = app.globalData.userInfo?.user_id || "";
+
+      // 如果没有用户信息，先进行微信登录
+      if (!userId) {
+        await new Promise((resolve) => {
+          wx.login({
+            success: (res) => {
+              if (res.code) {
+                console.log("获取到微信登录码:", res.code);
+                // 同步调用登录接口
+                wx.request({
+                  url: `${app.globalData.baseUrl}/wx/wechat-login`,
+                  method: "POST",
+                  data: { code: res.code },
+                  success: (loginRes) => {
+                    console.log("登录响应:", loginRes);
+                    if (loginRes.data && loginRes.data.code === 200) {
+                      const loginData = loginRes.data.data;
+                      wx.setStorageSync("token", loginData.token);
+                      app.globalData.isLoggedIn = true;
+                      app.globalData.userInfo = loginData.user;
+                      userId = loginData.user.user_id;
+                      console.log("登录成功，获取到用户信息:", {
+                        userId: userId,
+                      });
+                      resolve();
+                    } else {
+                      console.warn("登录失败:", loginRes.data?.message);
+                      resolve();
+                    }
+                  },
+                  fail: (error) => {
+                    console.error("登录请求失败:", error);
+                    resolve();
+                  },
+                });
+              } else {
+                console.error("获取微信登录码失败:", res.errMsg);
+                resolve();
+              }
+            },
+            fail: (error) => {
+              console.error("wx.login调用失败:", error);
+              resolve();
+            },
+          });
+        });
+      }
+
+      console.log("准备调用API，用户信息:", {
+        userId: userId,
+      });
+
       // 调用API获取题目列表
       const response = await API.getQuestions({
         page: this.data.currentPage,
         limit: 10,
         category_id: 1,
-        user_openid: userOpenid
+        user_id: userId,
       });
 
       const baseUrl = app.globalData.baseUrl.replace("/api", "");
@@ -70,8 +151,8 @@ Page({
       );
 
       // 计算VIP状态和免费限制
-      const lockedQuestions = formattedQuestions.filter(q => q.is_locked);
-      const unlockedQuestions = formattedQuestions.filter(q => !q.is_locked);
+      const lockedQuestions = formattedQuestions.filter((q) => q.is_locked);
+      const unlockedQuestions = formattedQuestions.filter((q) => !q.is_locked);
       const freeLimit = unlockedQuestions.length;
 
       this.setData({
@@ -106,19 +187,19 @@ Page({
   onQuestionTap(e) {
     const questionIndex = e.currentTarget.dataset.index;
     const questionData = this.data.questions[questionIndex];
-    
+
     // 检查题目是否被锁定
     if (questionData.is_locked) {
       this.showVipPrompt();
       return;
     }
-    
+
     // 将题目数据存储到全局，供question页面使用
     const app = getApp();
     app.globalData.currentQuestionData = questionData;
     app.globalData.allQuestions = this.data.questions;
     app.globalData.currentQuestionIndex = questionIndex; // 保存当前题目在列表中的索引
-    
+
     wx.navigateTo({
       url: `/pages/question/index?levelId=${questionData.level_id}`,
     });
@@ -171,10 +252,10 @@ Page({
     this.setData({
       showLockOverlay: false,
     });
-    
+
     // 跳转到激活码页面
     wx.navigateTo({
-      url: '/pages/activation/index'
+      url: "/pages/activation/index",
     });
   },
 });

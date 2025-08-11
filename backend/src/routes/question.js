@@ -7,13 +7,16 @@ const router = new Router();
 // 获取题目列表
 router.get("/", async (ctx) => {
   try {
-    const { category_id, level_id, page = 1, limit = 20, user_openid } = ctx.query;
+    const { category_id, level_id, page = 1, limit = 20, user_id } = ctx.query;
     const offset = (page - 1) * limit;
-    
+
     // 检查调用来源，通过User-Agent或自定义头判断
-    const userAgent = ctx.headers['user-agent'] || '';
-    const clientType = ctx.headers['x-client-type'] || '';
-    const isAdminCall = userAgent.includes('axios') || clientType === 'admin' || ctx.headers.authorization;
+    const userAgent = ctx.headers["user-agent"] || "";
+    const clientType = ctx.headers["x-client-type"] || "";
+    const isAdminCall =
+      userAgent.includes("axios") ||
+      clientType === "admin" ||
+      ctx.headers.authorization;
 
     let whereClause = "";
     let params = [];
@@ -75,7 +78,7 @@ router.get("/", async (ctx) => {
             correct_answer_image = question.option_d_image;
             break;
         }
-        
+
         return {
           ...question,
           correct_answer_image,
@@ -101,19 +104,24 @@ router.get("/", async (ctx) => {
 
     // 小程序调用的逻辑
     // 获取免费题目限制配置
-    const configQuery = "SELECT config_value FROM system_configs WHERE config_key = 'free_question_limit'";
+    const configQuery =
+      "SELECT config_value FROM system_configs WHERE config_key = 'free_question_limit'";
     const configResult = await pool.query(configQuery);
-    const freeLimit = configResult.rows.length > 0 ? parseInt(configResult.rows[0].config_value) : 10;
+    const freeLimit =
+      configResult.rows.length > 0
+        ? parseInt(configResult.rows[0].config_value)
+        : 10;
 
     // 检查用户是否为会员（根据激活码判断）
     let isVip = false;
-    if (user_openid) {
-      const userQuery = "SELECT activation_code FROM users WHERE openid = $1";
-      const userResult = await pool.query(userQuery, [user_openid]);
+    console.log(user_id, "user_id");
+    if (user_id) {
+      const userQuery = "SELECT activation_code FROM users WHERE user_id = $1";
+      const userResult = await pool.query(userQuery, [user_id]);
       if (userResult.rows.length > 0) {
         // 如果用户有激活码且不为空，则为VIP用户
         const activationCode = userResult.rows[0].activation_code;
-        isVip = activationCode && activationCode.trim() !== '';
+        isVip = activationCode && activationCode.trim() !== "";
       }
     }
 
@@ -122,7 +130,7 @@ router.get("/", async (ctx) => {
       // 计算题目在整个列表中的位置
       const questionPosition = (page - 1) * limit + index + 1;
       const isLocked = !isVip && questionPosition > freeLimit;
-      
+
       if (isLocked) {
         // 锁定的题目只返回基础信息
         return {
@@ -149,7 +157,7 @@ router.get("/", async (ctx) => {
             correct_answer_image = question.option_d_image;
             break;
         }
-        
+
         return {
           ...question,
           correct_answer_image,
