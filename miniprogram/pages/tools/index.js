@@ -7,12 +7,12 @@ Page({
         icon: "/assets/icons/zhong.png",
         url: "/pages/question/index?category_id=2",
       },
-      {
-        id: "activation",
-        name: "激活码",
-        icon: "/assets/icons/active-code.png",
-        url: "/pages/activation/index",
-      },
+      // {
+      //   id: "activation",
+      //   name: "激活码",
+      //   icon: "/assets/icons/active-code.png",
+      //   url: "/pages/activation/index",
+      // },
       {
         id: "update-login",
         name: "重新登录",
@@ -61,15 +61,15 @@ Page({
   async handleRedMahjongTap(tool) {
     try {
       wx.showLoading({
-        title: '检查题库...',
-        mask: true
+        title: "检查题库...",
+        mask: true,
       });
 
       // 检查红中麻将题库是否有题目
-      const API = require('../../utils/api');
-      const questions = await API.getQuestions({ 
-        category_id: 2, 
-        limit: 1  // 只需要检查是否有题目，获取1条即可
+      const API = require("../../utils/api");
+      const questions = await API.getQuestions({
+        category_id: 2,
+        limit: 1, // 只需要检查是否有题目，获取1条即可
       });
 
       wx.hideLoading();
@@ -85,10 +85,9 @@ Page({
           title: "暂无题目",
           content: "红中麻将题库暂时没有题目，请联系管理员添加题目后再试。",
           showCancel: false,
-          confirmText: "知道了"
+          confirmText: "知道了",
         });
       }
-
     } catch (error) {
       wx.hideLoading();
       console.error("检查红中麻将题库失败:", error);
@@ -96,7 +95,7 @@ Page({
         title: "无法连接",
         content: "网络连接异常，无法检查题库状态，请检查网络后重试。",
         showCancel: false,
-        confirmText: "知道了"
+        confirmText: "知道了",
       });
     }
   },
@@ -108,9 +107,9 @@ Page({
       success: (res) => {
         if (res.confirm) {
           // 清除token，这样重新加载后会触发微信登录
-          wx.removeStorageSync('token');
+          wx.removeStorageSync("token");
           wx.reLaunch({
-            url: "/pages/challenges/index"
+            url: "/pages/challenges/index",
           });
         }
       },

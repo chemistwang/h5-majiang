@@ -13,7 +13,9 @@ App({
     isLoggedIn: false,
     soundEnabled: true,
     // baseUrl: "http://localhost:3000/api",
-    baseUrl: "http://106.15.52.144/api",
+    // baseUrl: "http://106.15.52.144/api",
+    // baseUrl: "http://192.168.5.102:3000/api",
+    baseUrl: "https://www.chemputer.top/api",
   },
 
   // 自动微信登录

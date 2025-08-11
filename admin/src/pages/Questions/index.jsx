@@ -235,7 +235,7 @@ const Questions = () => {
 
   const createUploadProps = (fieldName) => ({
     name: "file",
-    action: "/v1/upload/single",
+    action: "/api/upload/single",
     accept:
       fieldName === "audio_url"
         ? "audio/*,.mp3,.wav,.mp4,.aac,.ogg,.flac,.m4a,.wma,.webm"
