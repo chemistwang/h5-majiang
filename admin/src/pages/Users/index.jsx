@@ -12,12 +12,8 @@ import {
   message,
   Modal,
 } from "antd";
-import {
-  UserOutlined,
-  KeyOutlined,
-  SearchOutlined,
-} from "@ant-design/icons";
-import axios from "axios";
+import { UserOutlined, KeyOutlined, SearchOutlined } from "@ant-design/icons";
+import request from "../../utils/request";
 
 const { Title } = Typography;
 
@@ -43,7 +39,7 @@ const Users = () => {
         search: searchText,
       };
 
-      const response = await axios.get("/api/user/list", { params });
+      const response = await request.get("/user/list", { params });
       setUsers(response.data.data.users);
       setTotal(response.data.data.pagination.total);
     } catch (error) {
@@ -56,54 +52,74 @@ const Users = () => {
   const handleGenerateActivation = async (user) => {
     if (user.activation_code) {
       Modal.info({
-        title: '用户已有激活码',
+        title: "用户已有激活码",
         content: `该用户已绑定激活码：${user.activation_code}`,
       });
       return;
     }
 
     Modal.confirm({
-      title: '生成并绑定激活码',
-      content: `确认为用户 "${user.nickname || '未设置'}" (ID: ${user.user_id}) 生成并绑定激活码吗？`,
-      okText: '确认生成',
-      cancelText: '取消',
+      title: "生成并绑定激活码",
+      content: `确认为用户 "${user.nickname || "未设置"}" (ID: ${
+        user.user_id
+      }) 生成并绑定激活码吗？`,
+      okText: "确认生成",
+      cancelText: "取消",
       onOk: async () => {
-        setGenerateLoading(prev => ({ ...prev, [user.id]: true }));
+        setGenerateLoading((prev) => ({ ...prev, [user.id]: true }));
         try {
-          const response = await axios.post(`/api/user/${user.id}/generate-activation`);
-          
+          const response = await request.post(
+            `/user/${user.id}/generate-activation`
+          );
+
           const { activation_code, user_nickname } = response.data.data;
-          
+
           message.success(`激活码生成成功：${activation_code}`);
-          
+
           // 显示生成结果
           Modal.success({
-            title: '激活码生成成功',
+            title: "激活码生成成功",
             content: (
               <div>
-                <p><strong>用户：</strong>{user_nickname}</p>
-                <p><strong>激活码：</strong><span style={{ color: '#1890ff', fontFamily: 'monospace', fontSize: '16px' }}>{activation_code}</span></p>
-                <p style={{ color: '#666', fontSize: '12px' }}>请将此激活码提供给用户</p>
+                <p>
+                  <strong>用户：</strong>
+                  {user_nickname}
+                </p>
+                <p>
+                  <strong>激活码：</strong>
+                  <span
+                    style={{
+                      color: "#1890ff",
+                      fontFamily: "monospace",
+                      fontSize: "16px",
+                    }}
+                  >
+                    {activation_code}
+                  </span>
+                </p>
+                <p style={{ color: "#666", fontSize: "12px" }}>
+                  请将此激活码提供给用户
+                </p>
               </div>
             ),
           });
-          
+
           // 刷新用户列表
           fetchUsers();
         } catch (error) {
-          const errorMsg = error.response?.data?.message || '生成激活码失败';
+          const errorMsg = error.response?.data?.message || "生成激活码失败";
           message.error(errorMsg);
-          
+
           if (error.response?.data?.data?.existing_code) {
             Modal.info({
-              title: '用户已有激活码',
+              title: "用户已有激活码",
               content: `该用户已绑定激活码：${error.response.data.data.existing_code}`,
             });
           }
         } finally {
-          setGenerateLoading(prev => ({ ...prev, [user.id]: false }));
+          setGenerateLoading((prev) => ({ ...prev, [user.id]: false }));
         }
-      }
+      },
     });
   };
 
@@ -161,7 +177,7 @@ const Users = () => {
               size="small"
               icon={<KeyOutlined />}
               disabled
-              style={{ color: '#52c41a' }}
+              style={{ color: "#52c41a" }}
             >
               已有激活码
             </Button>

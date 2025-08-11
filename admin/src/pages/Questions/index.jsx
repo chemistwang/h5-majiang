@@ -23,7 +23,7 @@ import {
   UploadOutlined,
   InboxOutlined,
 } from "@ant-design/icons";
-import axios from "axios";
+import request from "../../utils/request";
 
 // 导入麻将图标资源
 import 一万 from "../../majongIcon/一万.jpg";
@@ -141,9 +141,11 @@ const Questions = () => {
         level_id: selectedLevel,
       };
 
-      const response = await axios.get("/api/questions", { params });
+      const response = await request.get("/questions", { params });
       setQuestions(response.data.data.questions);
-      setTotal(response.data.data.total || response.data.data.pagination?.total);
+      setTotal(
+        response.data.data.total || response.data.data.pagination?.total
+      );
     } catch (error) {
       message.error("获取题目列表失败");
     } finally {
@@ -153,7 +155,7 @@ const Questions = () => {
 
   const fetchCategories = async () => {
     try {
-      const response = await axios.get("/api/categories");
+      const response = await request.get("/categories");
       setCategories(response.data.data);
     } catch (error) {
       console.error("获取分类失败:", error);
@@ -188,24 +190,24 @@ const Questions = () => {
         ? `/api/uploads/${record.question_image_url}`
         : "",
     };
-    
+
     // 如果有音频文件，添加音频预览信息
     if (record.audio_url) {
       previews.audio_url = {
-        type: 'audio',
+        type: "audio",
         url: `/api/uploads/${record.audio_url}`,
         filename: record.audio_url,
-        name: record.audio_url
+        name: record.audio_url,
       };
     }
-    
+
     setPreviewImages(previews);
     setModalVisible(true);
   };
 
   const handleDelete = async (id) => {
     try {
-      await axios.delete(`/api/questions/${id}`);
+      await request.delete(`/questions/${id}`);
       message.success("删除成功");
       fetchQuestions();
     } catch (error) {
@@ -216,10 +218,10 @@ const Questions = () => {
   const handleSubmit = async (values) => {
     try {
       if (editingQuestion) {
-        await axios.put(`/api/questions/${editingQuestion.id}`, values);
+        await request.put(`/questions/${editingQuestion.id}`, values);
         message.success("更新成功");
       } else {
-        await axios.post("/api/questions", values);
+        await request.post("/questions", values);
         message.success("添加成功");
       }
 
@@ -233,25 +235,38 @@ const Questions = () => {
 
   const createUploadProps = (fieldName) => ({
     name: "file",
-    action: "/api/upload/single",
-    accept: fieldName === 'audio_url' 
-      ? 'audio/*,.mp3,.wav,.mp4,.aac,.ogg,.flac,.m4a,.wma,.webm' 
-      : 'image/*,.jpg,.jpeg,.png,.gif',
+    action: "/v1/upload/single",
+    accept:
+      fieldName === "audio_url"
+        ? "audio/*,.mp3,.wav,.mp4,.aac,.ogg,.flac,.m4a,.wma,.webm"
+        : "image/*,.jpg,.jpeg,.png,.gif",
     headers: {
       authorization: `Bearer ${localStorage
         .getItem("auth-storage")
         ?.replace(/"/g, "")}`,
     },
     beforeUpload: (file) => {
-      if (fieldName === 'audio_url') {
+      if (fieldName === "audio_url") {
         // 音频文件验证
         const supportedAudioTypes = [
-          'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/mp4', 'audio/aac', 
-          'audio/ogg', 'audio/flac', 'audio/x-m4a', 'audio/x-ms-wma', 'audio/webm'
+          "audio/mpeg",
+          "audio/mp3",
+          "audio/wav",
+          "audio/mp4",
+          "audio/aac",
+          "audio/ogg",
+          "audio/flac",
+          "audio/x-m4a",
+          "audio/x-ms-wma",
+          "audio/webm",
         ];
-        const isAudio = file.type.startsWith("audio/") || supportedAudioTypes.includes(file.type);
+        const isAudio =
+          file.type.startsWith("audio/") ||
+          supportedAudioTypes.includes(file.type);
         if (!isAudio) {
-          message.error("只能上传音频文件（支持 MP3、WAV、AAC、OGG、FLAC、M4A、WMA、WebM 等格式）");
+          message.error(
+            "只能上传音频文件（支持 MP3、WAV、AAC、OGG、FLAC、M4A、WMA、WebM 等格式）"
+          );
         }
         const isLt10M = file.size / 1024 / 1024 < 10;
         if (!isLt10M) {
@@ -280,15 +295,15 @@ const Questions = () => {
             [fieldName]: response.data.filename,
           });
           // 更新预览（图片）或音频信息
-          if (fieldName === 'audio_url') {
+          if (fieldName === "audio_url") {
             // 对于音频文件，我们存储文件信息用于显示
             setPreviewImages((prev) => ({
               ...prev,
               [fieldName]: {
-                type: 'audio',
+                type: "audio",
                 url: response.data.url,
                 filename: response.data.filename,
-                name: info.file.name
+                name: info.file.name,
               },
             }));
           } else {
@@ -650,23 +665,32 @@ const Questions = () => {
             <Upload {...createUploadProps("audio_url")}>
               <Button icon={<UploadOutlined />}>上传音频文件</Button>
             </Upload>
-            <div style={{ fontSize: 12, color: '#999', marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: "#999", marginTop: 4 }}>
               支持格式：MP3、WAV、AAC、OGG、FLAC、M4A、WMA、WebM，最大10MB
             </div>
-            {previewImages.audio_url && previewImages.audio_url.type === 'audio' && (
-              <div style={{ marginTop: 8, padding: 8, border: '1px solid #d9d9d9', borderRadius: 4, backgroundColor: '#fafafa' }}>
-                <div style={{ marginBottom: 4, fontSize: 12, color: '#666' }}>
-                  已上传：{previewImages.audio_url.name}
-                </div>
-                <audio 
-                  controls 
-                  style={{ width: '100%', height: 32 }}
-                  src={previewImages.audio_url.url}
+            {previewImages.audio_url &&
+              previewImages.audio_url.type === "audio" && (
+                <div
+                  style={{
+                    marginTop: 8,
+                    padding: 8,
+                    border: "1px solid #d9d9d9",
+                    borderRadius: 4,
+                    backgroundColor: "#fafafa",
+                  }}
                 >
-                  您的浏览器不支持音频播放
-                </audio>
-              </div>
-            )}
+                  <div style={{ marginBottom: 4, fontSize: 12, color: "#666" }}>
+                    已上传：{previewImages.audio_url.name}
+                  </div>
+                  <audio
+                    controls
+                    style={{ width: "100%", height: 32 }}
+                    src={previewImages.audio_url.url}
+                  >
+                    您的浏览器不支持音频播放
+                  </audio>
+                </div>
+              )}
           </Form.Item>
           <Form.Item>
             <Space>
