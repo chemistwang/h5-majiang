@@ -5,6 +5,7 @@ const request = axios.create({
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",
+    "X-Client-Type": "admin", // 标识管理后台调用
   },
 });
 

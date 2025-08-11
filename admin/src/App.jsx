@@ -5,6 +5,7 @@ import Layout from "./components/Layout";
 import Login from "./pages/Login";
 import Questions from "./pages/Questions";
 import Users from "./pages/Users";
+import Settings from "./pages/Settings";
 
 function App() {
   const { isAuthenticated } = useAuthStore();
@@ -24,6 +25,7 @@ function App() {
         <Route path="/" element={<Navigate to="/questions" replace />} />
         <Route path="/questions" element={<Questions />} />
         <Route path="/users" element={<Users />} />
+        <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/questions" replace />} />
       </Routes>
     </Layout>

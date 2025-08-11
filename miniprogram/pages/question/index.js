@@ -314,23 +314,20 @@ Page({
   },
 
   onQuestionSelect(e) {
-    const selectedQuestionIndex =
-      parseInt(e.currentTarget.dataset.question) - 1;
+    const selectedQuestionIndex = parseInt(e.currentTarget.dataset.question) - 1;
 
     if (
       this.data.allQuestions &&
       this.data.allQuestions[selectedQuestionIndex]
     ) {
-      const selectedQuestionData =
-        this.data.allQuestions[selectedQuestionIndex];
+      const selectedQuestionData = this.data.allQuestions[selectedQuestionIndex];
 
       // 更新页面数据
       this.setData({
         currentQuestionIndex: selectedQuestionIndex,
         currentLevelId: selectedQuestionData.level_id || this.data.currentLevelId,
         canGoPrev: selectedQuestionIndex > 0,
-        canGoNext:
-          selectedQuestionIndex < this.data.allQuestions.length - 1,
+        canGoNext: selectedQuestionIndex < this.data.allQuestions.length - 1,
         showQuestionPicker: false,
         // 重置答题状态
         selectedAnswer: "",
@@ -417,7 +414,15 @@ Page({
     this.setData({ loading: true });
     
     try {
-      const response = await API.getQuestions({ category_id: categoryId, limit: 100 });
+      // 获取用户openid用于会员检查
+      const app = getApp();
+      const userOpenid = app.globalData.userInfo?.openid || '';
+      
+      const response = await API.getQuestions({ 
+        category_id: categoryId, 
+        limit: 100,
+        user_openid: userOpenid
+      });
       
       // 参考拆塔闯关的数据结构处理
       const questions = response.questions || [];
@@ -494,6 +499,9 @@ Page({
       answerImage: questionData.correct_answer_image
         ? this.getMajongIconPath(questionData.correct_answer_image)
         : "",
+      audioUrl: questionData.audio_url
+        ? `${baseUrl}/api/uploads/${questionData.audio_url}`
+        : "",
     });
   },
 
@@ -519,4 +527,5 @@ Page({
       this.setData({ audioPlaying: false });
     }
   },
+
 });

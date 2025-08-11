@@ -7,8 +7,13 @@ const router = new Router();
 // 获取题目列表
 router.get("/", async (ctx) => {
   try {
-    const { category_id, level_id, page = 1, limit = 20 } = ctx.query;
+    const { category_id, level_id, page = 1, limit = 20, user_openid } = ctx.query;
     const offset = (page - 1) * limit;
+    
+    // 检查调用来源，通过User-Agent或自定义头判断
+    const userAgent = ctx.headers['user-agent'] || '';
+    const clientType = ctx.headers['x-client-type'] || '';
+    const isAdminCall = userAgent.includes('axios') || clientType === 'admin' || ctx.headers.authorization;
 
     let whereClause = "";
     let params = [];
@@ -52,34 +57,113 @@ router.get("/", async (ctx) => {
     params.push(limit, offset);
     const result = await pool.query(query, params);
 
-    // 为每个题目添加correct_answer_image字段
-    const questionsWithAnswerImage = result.rows.map((question) => {
-      let correct_answer_image = "";
-      switch (question.correct_answer) {
-        case "A":
-          correct_answer_image = question.option_a_image;
-          break;
-        case "B":
-          correct_answer_image = question.option_b_image;
-          break;
-        case "C":
-          correct_answer_image = question.option_c_image;
-          break;
-        case "D":
-          correct_answer_image = question.option_d_image;
-          break;
-      }
-      return {
-        ...question,
-        correct_answer_image,
+    // 如果是管理后台调用，直接返回完整数据
+    if (isAdminCall) {
+      const questionsWithAnswerImage = result.rows.map((question) => {
+        let correct_answer_image = "";
+        switch (question.correct_answer) {
+          case "A":
+            correct_answer_image = question.option_a_image;
+            break;
+          case "B":
+            correct_answer_image = question.option_b_image;
+            break;
+          case "C":
+            correct_answer_image = question.option_c_image;
+            break;
+          case "D":
+            correct_answer_image = question.option_d_image;
+            break;
+        }
+        
+        return {
+          ...question,
+          correct_answer_image,
+        };
+      });
+
+      ctx.body = {
+        code: 200,
+        message: "获取题目列表成功",
+        data: {
+          questions: questionsWithAnswerImage,
+          total,
+          pagination: {
+            page: parseInt(page),
+            limit: parseInt(limit),
+            total,
+            totalPages: Math.ceil(total / limit),
+          },
+        },
       };
+      return;
+    }
+
+    // 小程序调用的逻辑
+    // 获取免费题目限制配置
+    const configQuery = "SELECT config_value FROM system_configs WHERE config_key = 'free_question_limit'";
+    const configResult = await pool.query(configQuery);
+    const freeLimit = configResult.rows.length > 0 ? parseInt(configResult.rows[0].config_value) : 10;
+
+    // 检查用户是否为会员（根据激活码判断）
+    let isVip = false;
+    if (user_openid) {
+      const userQuery = "SELECT activation_code FROM users WHERE openid = $1";
+      const userResult = await pool.query(userQuery, [user_openid]);
+      if (userResult.rows.length > 0) {
+        // 如果用户有激活码且不为空，则为VIP用户
+        const activationCode = userResult.rows[0].activation_code;
+        isVip = activationCode && activationCode.trim() !== '';
+      }
+    }
+
+    // 为每个题目处理锁定状态和数据过滤
+    const processedQuestions = result.rows.map((question, index) => {
+      // 计算题目在整个列表中的位置
+      const questionPosition = (page - 1) * limit + index + 1;
+      const isLocked = !isVip && questionPosition > freeLimit;
+      
+      if (isLocked) {
+        // 锁定的题目只返回基础信息
+        return {
+          category_id: question.category_id,
+          category_name: question.category_name,
+          id: question.id,
+          is_locked: true,
+          level_id: question.level_id,
+        };
+      } else {
+        // 未锁定的题目返回完整信息
+        let correct_answer_image = "";
+        switch (question.correct_answer) {
+          case "A":
+            correct_answer_image = question.option_a_image;
+            break;
+          case "B":
+            correct_answer_image = question.option_b_image;
+            break;
+          case "C":
+            correct_answer_image = question.option_c_image;
+            break;
+          case "D":
+            correct_answer_image = question.option_d_image;
+            break;
+        }
+        
+        return {
+          ...question,
+          correct_answer_image,
+          is_locked: false,
+          question_position: questionPosition,
+        };
+      }
     });
 
     ctx.body = {
       code: 200,
       message: "获取题目列表成功",
       data: {
-        questions: questionsWithAnswerImage,
+        questions: processedQuestions,
         total,
         pagination: {
           page: parseInt(page),

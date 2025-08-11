@@ -19,6 +19,7 @@ import {
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
+  SettingOutlined,
 } from "@ant-design/icons";
 import { useAuthStore } from "../../stores/authStore";
 
@@ -49,6 +50,11 @@ const menuItems = [
     key: "/users",
     icon: <UserOutlined />,
     label: "用户管理",
+  },
+  {
+    key: "/settings",
+    icon: <SettingOutlined />,
+    label: "系统设置",
   },
   // {
   //   key: '/content',

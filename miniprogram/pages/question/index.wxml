@@ -93,9 +93,11 @@
         <view 
           wx:for="{{allQuestions}}" 
           wx:key="id"
+          wx:if="{{!item.is_locked}}"
           class="question-number {{currentQuestionIndex === index ? 'current' : ''}}"
           bind:tap="onQuestionSelect"
           data-question="{{index + 1}}"
+          data-locked="{{false}}"
         >
           {{item.level_id}}
         </view>
@@ -103,3 +105,4 @@
     </scroll-view>
   </view>
 </view>
+

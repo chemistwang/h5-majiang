@@ -17,6 +17,10 @@ Page({
     totalCount: 0,
     error: false,
     errorMessage: "",
+    // 会员功能相关
+    showLockOverlay: false,
+    freeLimit: 10,
+    isVip: false,
   },
 
   onLoad() {
@@ -41,14 +45,18 @@ Page({
     this.setData({ loading: true });
 
     try {
+      // 获取用户openid用于会员检查
+      const app = getApp();
+      const userOpenid = app.globalData.userInfo?.openid || '';
+      
       // 调用API获取题目列表
       const response = await API.getQuestions({
         page: this.data.currentPage,
         limit: 10,
         category_id: 1,
+        user_openid: userOpenid
       });
 
-      const app = getApp();
       const baseUrl = app.globalData.baseUrl.replace("/api", "");
 
       // 转换API数据格式，保存完整题目信息
@@ -61,6 +69,11 @@ Page({
         }
       );
 
+      // 计算VIP状态和免费限制
+      const lockedQuestions = formattedQuestions.filter(q => q.is_locked);
+      const unlockedQuestions = formattedQuestions.filter(q => !q.is_locked);
+      const freeLimit = unlockedQuestions.length;
+
       this.setData({
         questions: [...this.data.questions, ...formattedQuestions],
         currentPage: this.data.currentPage + 1,
@@ -70,6 +83,8 @@ Page({
           this.data.questions.length + formattedQuestions.length <
             (response.total || 0),
         loading: false,
+        freeLimit: freeLimit,
+        isVip: lockedQuestions.length === 0,
       });
     } catch (error) {
       console.error("加载题目失败:", error);
@@ -91,6 +106,12 @@ Page({
   onQuestionTap(e) {
     const questionIndex = e.currentTarget.dataset.index;
     const questionData = this.data.questions[questionIndex];
+    
+    // 检查题目是否被锁定
+    if (questionData.is_locked) {
+      this.showVipPrompt();
+      return;
+    }
     
     // 将题目数据存储到全局，供question页面使用
     const app = getApp();
@@ -128,6 +149,32 @@ Page({
     });
     this.loadQuestions().finally(() => {
       wx.stopPullDownRefresh();
+    });
+  },
+
+  // 显示会员提示
+  showVipPrompt() {
+    this.setData({
+      showLockOverlay: true,
+    });
+  },
+
+  // 关闭锁定遮罩层
+  onCloseLockOverlay() {
+    this.setData({
+      showLockOverlay: false,
+    });
+  },
+
+  // 跳转到激活码页面
+  onGoToActivation() {
+    this.setData({
+      showLockOverlay: false,
+    });
+    
+    // 跳转到激活码页面
+    wx.navigateTo({
+      url: '/pages/activation/index'
     });
   },
 });

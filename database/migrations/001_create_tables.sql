@@ -60,6 +60,16 @@ CREATE TABLE admins (
   last_login TIMESTAMP
 );
 
+-- 系统配置表
+CREATE TABLE system_configs (
+  id SERIAL PRIMARY KEY,
+  config_key VARCHAR(100) UNIQUE NOT NULL,
+  config_value TEXT NOT NULL,
+  description TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- 创建索引
 CREATE INDEX idx_users_openid ON users(openid);
 CREATE INDEX idx_users_user_id ON users(user_id);
@@ -75,6 +85,7 @@ END;
 $$ language 'plpgsql';
 
 CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_system_configs_updated_at BEFORE UPDATE ON system_configs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- 创建用户ID生成函数
 CREATE OR REPLACE FUNCTION generate_user_id() RETURNS TEXT AS $$

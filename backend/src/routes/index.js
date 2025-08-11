@@ -5,6 +5,7 @@ const categoryRoutes = require("./category");
 const questionRoutes = require("./question");
 const uploadRoutes = require("./upload");
 const adminRoutes = require("./admin");
+const configRoutes = require("./config");
 
 const router = new Router({
   prefix: "/api",
@@ -25,5 +26,6 @@ router.use(
 );
 router.use("/upload", uploadRoutes.routes(), uploadRoutes.allowedMethods());
 router.use("/user", userRoutes.routes(), userRoutes.allowedMethods());
+router.use("/config", configRoutes.routes(), configRoutes.allowedMethods());
 
 module.exports = router;

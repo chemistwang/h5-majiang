@@ -23,16 +23,19 @@
     <!-- 题目列表 -->
     <view class="questions-grid">
       <view 
-        class="question-card" 
+        class="question-card {{item.is_locked ? 'locked' : ''}}" 
         wx:for="{{questions}}" 
         wx:key="id"
         bindtap="onQuestionTap"
         data-index="{{index}}"
       >
         <view class="card-left question-image" style="background-image: url({{item.image}});">
+          <!-- 锁定图标 -->
+          <view wx:if="{{item.is_locked}}" class="lock-icon">🔒</view>
         </view>
         <view class="card-right">
           <text class="level-id">第{{item.level_id}}题</text>
+          <text wx:if="{{item.is_locked}}" class="lock-text">需要激活码</text>
         </view>
       </view>
     </view>
@@ -58,4 +61,19 @@
       <text>没有更多题目了</text>
     </view>
   </scroll-view>
+</view>
+
+<!-- 会员锁定遮罩层 -->
+<view wx:if="{{showLockOverlay}}" class="lock-overlay" bind:tap="onCloseLockOverlay">
+  <view class="lock-content" catch:tap="">
+    <view class="lock-icon-large">🔒</view>
+    <view class="lock-title">题目已锁定</view>
+    <view class="lock-desc">
+      您已查看完免费题目（{{freeLimit}}题），\n继续学习需要激活码
+    </view>
+    <view class="lock-actions">
+      <button class="lock-btn secondary" bind:tap="onCloseLockOverlay">返回</button>
+      <button class="lock-btn primary" bind:tap="onGoToActivation">输入激活码</button>
+    </view>
+  </view>
 </view>
