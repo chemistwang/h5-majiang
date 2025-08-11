@@ -12,7 +12,7 @@ import {
   message,
   Modal,
 } from "antd";
-import { UserOutlined, KeyOutlined, SearchOutlined } from "@ant-design/icons";
+import { UserOutlined, KeyOutlined, SearchOutlined, DeleteOutlined, EyeOutlined } from "@ant-design/icons";
 import request from "../../utils/request";
 
 const { Title } = Typography;
@@ -25,6 +25,7 @@ const Users = () => {
   const [pageSize, setPageSize] = useState(10);
   const [searchText, setSearchText] = useState("");
   const [generateLoading, setGenerateLoading] = useState({});
+  const [deleteLoading, setDeleteLoading] = useState({});
 
   useEffect(() => {
     fetchUsers();
@@ -123,6 +124,87 @@ const Users = () => {
     });
   };
 
+  const handleDeleteActivation = async (user) => {
+    if (!user.activation_code) {
+      message.warning("用户没有激活码");
+      return;
+    }
+
+    Modal.confirm({
+      title: "删除激活码",
+      content: (
+        <div>
+          <p><strong>用户：</strong>{user.nickname || "未设置"} (ID: {user.user_id})</p>
+          <p><strong>当前激活码：</strong><span style={{ color: "#1890ff", fontFamily: "monospace" }}>{user.activation_code}</span></p>
+          <p style={{ color: "#ff4d4f", marginTop: 16 }}>
+            ⚠️ 此操作将永久删除该用户的激活码，用户将失去VIP权限。
+          </p>
+          <p style={{ color: "#666" }}>
+            删除后用户需要重新获取激活码才能恢复VIP权限。
+          </p>
+        </div>
+      ),
+      okText: "确认删除",
+      okType: "danger",
+      cancelText: "取消",
+      onOk: async () => {
+        setDeleteLoading((prev) => ({ ...prev, [user.id]: true }));
+        try {
+          const response = await request.delete(`/user/${user.id}/activation-code`);
+
+          const { user_nickname, deleted_activation_code } = response.data.data;
+
+          message.success(`已删除激活码：${deleted_activation_code}`);
+
+          // 显示删除结果
+          Modal.success({
+            title: "激活码删除成功",
+            content: (
+              <div>
+                <p><strong>用户：</strong>{user_nickname}</p>
+                <p><strong>已删除激活码：</strong>
+                  <span style={{ color: "#ff4d4f", fontFamily: "monospace", fontSize: "16px" }}>
+                    {deleted_activation_code}
+                  </span>
+                </p>
+                <p style={{ color: "#666", fontSize: "12px" }}>
+                  用户已失去VIP权限，可为其重新生成激活码
+                </p>
+              </div>
+            ),
+          });
+
+          // 刷新用户列表
+          fetchUsers();
+        } catch (error) {
+          const errorMsg = error.response?.data?.message || "删除激活码失败";
+          message.error(errorMsg);
+        } finally {
+          setDeleteLoading((prev) => ({ ...prev, [user.id]: false }));
+        }
+      },
+    });
+  };
+
+  const handleViewActivation = (user) => {
+    Modal.info({
+      title: "查看激活码",
+      content: (
+        <div>
+          <p><strong>用户：</strong>{user.nickname || "未设置"} (ID: {user.user_id})</p>
+          <p><strong>激活码：</strong>
+            <span style={{ color: "#1890ff", fontFamily: "monospace", fontSize: "18px" }}>
+              {user.activation_code}
+            </span>
+          </p>
+          <p style={{ color: "#666", fontSize: "12px" }}>
+            用户可使用此激活码获得VIP权限
+          </p>
+        </div>
+      ),
+    });
+  };
+
   const columns = [
     {
       title: "ID",
@@ -167,20 +249,31 @@ const Users = () => {
     },
     {
       title: "操作",
-      width: 160,
+      width: 200,
       fixed: "right",
       render: (_, record) => (
         <Space>
           {record.activation_code ? (
-            <Button
-              type="link"
-              size="small"
-              icon={<KeyOutlined />}
-              disabled
-              style={{ color: "#52c41a" }}
-            >
-              已有激活码
-            </Button>
+            <>
+              <Button
+                type="link"
+                size="small"
+                icon={<EyeOutlined />}
+                onClick={() => handleViewActivation(record)}
+              >
+                查看
+              </Button>
+              <Button
+                type="link"
+                size="small"
+                icon={<DeleteOutlined />}
+                danger
+                loading={deleteLoading[record.id]}
+                onClick={() => handleDeleteActivation(record)}
+              >
+                删除激活码
+              </Button>
+            </>
           ) : (
             <Button
               type="primary"

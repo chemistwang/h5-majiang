@@ -374,6 +374,75 @@ router.post("/:userId/generate-activation", adminAuth, async (ctx) => {
   }
 });
 
+// 删除指定用户的激活码 (管理员功能)
+router.delete("/:userId/activation-code", adminAuth, async (ctx) => {
+  const { userId } = ctx.params;
+
+  try {
+    // 检查用户是否存在以及是否有激活码
+    const userCheck = await pool.query(
+      "SELECT id, activation_code, nickname, user_id FROM users WHERE id = $1", 
+      [userId]
+    );
+    
+    if (userCheck.rows.length === 0) {
+      ctx.status = 404;
+      ctx.body = {
+        code: 404,
+        message: "用户不存在",
+        data: null,
+      };
+      return;
+    }
+
+    const user = userCheck.rows[0];
+    
+    // 检查用户是否有激活码
+    if (!user.activation_code) {
+      ctx.status = 400;
+      ctx.body = {
+        code: 400,
+        message: "用户没有激活码",
+        data: null,
+      };
+      return;
+    }
+
+    const originalCode = user.activation_code;
+    
+    // 删除激活码（设置为NULL）
+    const result = await pool.query(
+      `UPDATE users 
+       SET activation_code = NULL, updated_at = CURRENT_TIMESTAMP 
+       WHERE id = $1 
+       RETURNING id, user_id, nickname, activation_code, updated_at`,
+      [userId]
+    );
+
+    console.log(`🗑️ 已删除用户 ${user.nickname || '未设置'} (ID: ${userId}) 的激活码: ${originalCode}`);
+
+    ctx.body = {
+      code: 200,
+      message: "激活码删除成功",
+      data: {
+        user_id: result.rows[0].id,
+        user_nickname: result.rows[0].nickname || '未设置',
+        deleted_activation_code: originalCode,
+        updated_at: result.rows[0].updated_at
+      },
+    };
+
+  } catch (error) {
+    console.error("删除激活码错误:", error);
+    ctx.status = 500;
+    ctx.body = {
+      code: 500,
+      message: "删除激活码失败",
+      data: null,
+    };
+  }
+});
+
 // 根据用户ID获取单个用户详细信息 (动态路由放最后，避免匹配冲突)
 router.get("/:userId", adminAuth, async (ctx) => {
   const { userId } = ctx.params;
