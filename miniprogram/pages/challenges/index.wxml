@@ -2,7 +2,9 @@
   <!-- 固定头部区域 -->
   <view class="fixed-header">
     <!-- 顶部标题图片 -->
-    <view class="header-section header-image" style="background-image: url('/assets/title_bg.jpg'); background-size: 100%; background-repeat: no-repeat; background-position: center;"></view>
+    <view class="header-section header-image">
+      <image src="/assets/title_bg.jpg" class="title-bg-image" mode="aspectFill"></image>
+    </view>
     
     <!-- 题目总数显示 -->
     <view class="count-section">
@@ -29,7 +31,8 @@
         bindtap="onQuestionTap"
         data-index="{{index}}"
       >
-        <view class="card-left question-image" style="background-image: url({{item.image}});">
+        <view class="card-left question-image">
+          <image src="{{item.image}}" class="question-image-content" mode="aspectFill"></image>
         </view>
         <view class="card-right">
           <text class="level-id">第{{item.level_id}}题</text>
