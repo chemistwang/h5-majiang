@@ -12,7 +12,9 @@
       "Bash(sed:*)",
       "Bash(rm:*)",
       "Bash(grep:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(base64:*)",
+      "Bash(rg:*)"
     ],
     "deny": []
   }
