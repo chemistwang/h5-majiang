@@ -453,8 +453,8 @@ router.put("/:id", adminAuth, async (ctx) => {
         option_d_image = COALESCE($7, option_d_image),
         correct_answer = COALESCE($8, correct_answer),
         explanation = COALESCE($9, explanation),
-        audio_url = COALESCE($10, audio_url),
-      WHERE id = $13 
+        audio_url = COALESCE($10, audio_url)
+      WHERE id = $11 
       RETURNING *`,
       [
         category_id,
